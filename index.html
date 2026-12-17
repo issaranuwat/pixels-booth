@@ -783,6 +783,7 @@ function afterBoothLoad(root) {
       }));
     });
   });
+  setupDims(root);
   buildLayerPanel();
   setBoothVersion(boothVersion);
 }
@@ -800,20 +801,99 @@ function buildLayerPanel() {
   let p = document.getElementById('layers');
   if (!p) {
     const st = document.createElement('style');
-    st.textContent = '#layers{position:fixed;right:16px;top:64px;width:min(260px,calc(100vw - 32px));max-height:calc(100vh - 160px);overflow:auto;padding:8px;border-radius:14px;background:rgba(14,17,26,.78);backdrop-filter:blur(10px);color:#eef1f8;z-index:4;display:none;font:14px/1.4 "IBM Plex Sans Thai",system-ui,sans-serif}#layers.on{display:block}#layers h3{margin:4px 8px 6px;font-size:13px;font-weight:600;opacity:.7}#layers button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}#layers button:hover{background:rgba(255,255,255,.08)}#layers button[aria-pressed=false]{opacity:.45}#layers button:focus-visible{outline:2px solid #6fe3e5}';
+    st.textContent = '#layers{position:fixed;right:16px;top:64px;width:min(260px,calc(100vw - 32px));max-height:calc(100vh - 160px);overflow:auto;padding:8px;border-radius:14px;background:rgba(14,17,26,.78);backdrop-filter:blur(10px);color:#eef1f8;z-index:4;display:none;font:14px/1.4 "IBM Plex Sans Thai",system-ui,sans-serif}#layers.on{display:block}#layers h3{margin:4px 8px 6px;font-size:13px;font-weight:600;opacity:.7}#layers .row{display:flex;align-items:center;gap:2px}#layers button{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}#layers .row>button:first-child{flex:1}#layers .rul{flex:none;width:44px;justify-content:center}#layers .rul[aria-pressed=true]{color:#6fe3e5;opacity:1}#layers .all{width:100%;margin-top:6px;border:1px solid rgba(255,255,255,.18)}#layers .rul[aria-pressed=false]{opacity:.45}#layers button:hover{background:rgba(255,255,255,.08)}#layers button[aria-pressed=false]{opacity:.45}#layers button:focus-visible{outline:2px solid #6fe3e5}';
     document.head.appendChild(st);
     p = document.createElement('div'); p.id = 'layers'; document.body.appendChild(p);
-    p.addEventListener('click', e => { const b = e.target.closest('button[data-l]'); if (!b) return; const L = LAYERS[+b.dataset.l]; L.hidden = !L.hidden; refreshVis(); buildLayerPanel(); });
+    p.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.l != null) { const L = LAYERS[+b.dataset.l]; L.hidden = !L.hidden; refreshVis(); }
+      else if (b.dataset.d != null) { const D = DIMS[+b.dataset.d]; D.on = !D.on; }
+      else if (b.dataset.all != null) { const on = !DIMS.every(d => d.on); DIMS.forEach(d => d.on = on); }
+      refreshDims(); buildLayerPanel();
+    });
   }
-  p.innerHTML = '<h3>เปิด/ปิดเฟอร์นิเจอร์</h3>' + LAYERS.map((L, i) => `<button data-l="${i}" aria-pressed="${!L.hidden}">${L.hidden ? eyeOff : eyeOn}<span>${L.name}</span></button>`).join('');
+  const ruler = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg>';
+  const dimIdx = name => DIMS.findIndex(d => d.name === name || d.layer === name && !LAYERS.some(l => l.name === d.name));
+  const rulerBtn = (i, label) => i < 0 ? '' : `<button class="rul" data-d="${i}" aria-pressed="${DIMS[i].on}" aria-label="ขนาด ${label}" title="แสดงขนาด">${ruler}</button>`;
+  const layerRows = LAYERS.map((L, i) => {
+    const ds = DIMS.map((d, k) => d.layer === L.name ? k : -1).filter(k => k >= 0);
+    return `<div class="row"><button data-l="${i}" aria-pressed="${!L.hidden}">${L.hidden ? eyeOff : eyeOn}<span>${L.name}</span></button>${ds.map(k => rulerBtn(k, DIMS[k].name)).join('')}</div>`;
+  }).join('');
+  const structRows = DIMS.map((d, k) => LAYERS.some(l => l.name === d.layer) ? '' : `<div class="row"><button disabled style="cursor:default;opacity:.85">${ruler}<span>${d.name}</span></button>${rulerBtn(k, d.name)}</div>`).join('');
+  p.innerHTML = '<h3>เฟอร์นิเจอร์ · ตา = แสดง/ซ่อน · ไม้บรรทัด = ขนาด (มม.)</h3>' + layerRows + '<h3 style="margin-top:10px">โครงสร้าง</h3>' + structRows + `<button class="all" data-all="1">${DIMS.every(d => d.on) ? 'ซ่อนขนาดทั้งหมด' : 'แสดงขนาดทั้งหมด'}</button>`;
 }
 function setBoothVersion(v) {
   boothVersion = v;
   refreshVis();
+  refreshDims();
   document.querySelectorAll('#verA,#verB').forEach(b => b.setAttribute('aria-pressed', b.id === 'ver' + v));
   try { history.replaceState(null, '', v === 'B' ? '#b' : '#a'); } catch (e) {}
 }
 
+
+// ---- 6d. Dimension annotations (mm), toggled per item ----
+const DIMS = [];
+const dimScene = new THREE.Scene();
+const dimRoot = new THREE.Group(); dimRoot.name = 'Dimensions'; dimScene.add(dimRoot);
+const dimLineMat = new THREE.LineBasicMaterial({color: 0x19d3d6, depthTest: false, transparent: true, toneMapped: false});
+function dimLabel(text, sub) {
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  const f1 = '600 44px "IBM Plex Sans Thai", "Space Grotesk", sans-serif', f2 = '400 32px "IBM Plex Sans Thai", sans-serif';
+  g.font = f1; let w = g.measureText(text).width; if (sub) { g.font = f2; w = Math.max(w, g.measureText(sub).width); }
+  c.width = Math.ceil(w + 40); c.height = sub ? 116 : 68;
+  g.fillStyle = 'rgba(0,150,153,.94)'; g.beginPath(); g.roundRect ? g.roundRect(0, 0, c.width, c.height, 16) : g.rect(0, 0, c.width, c.height); g.fill();
+  g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.textAlign = 'center';
+  g.font = f1; g.fillText(text, c.width / 2, sub ? 36 : c.height / 2 + 2);
+  if (sub) { g.font = f2; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(sub, c.width / 2, 84); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: t, depthTest: false, transparent: true, toneMapped: false}));
+  const h = sub ? 0.12 : 0.072; sp.scale.set(h * c.width / c.height, h, 1); sp.renderOrder = 20; return sp;
+}
+function dimLine(g, a, b, tick) {
+  const pts = [a, b];
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  const l = new THREE.Line(geo, dimLineMat); l.renderOrder = 19; g.add(l);
+  [a, b].forEach(p => { const t = new THREE.Line(new THREE.BufferGeometry().setFromPoints([p.clone().sub(tick), p.clone().add(tick)]), dimLineMat); t.renderOrder = 19; g.add(t); });
+}
+function buildDim(e) {
+  const box = new THREE.Box3(); e.objs.forEach(o => box.expandByObject(o));
+  if (box.isEmpty()) return null;
+  const g = new THREE.Group(), mn = box.min, mx = box.max, off = 0.08, y0 = mn.y + 0.004;
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  if (e.spec.w) { const z = mx.z + off; dimLine(g, V(mn.x, y0, z), V(mx.x, y0, z), V(0, 0, 0.03)); const l = dimLabel(e.spec.w); l.position.set((mn.x + mx.x) / 2, y0 + 0.04, z); g.add(l); }
+  if (e.spec.d) { const x = mx.x + off; dimLine(g, V(x, y0, mn.z), V(x, y0, mx.z), V(0.03, 0, 0)); const l = dimLabel(e.spec.d); l.position.set(x, y0 + 0.04, (mn.z + mx.z) / 2); g.add(l); }
+  if (e.spec.h) { const x = mx.x + off, z = mx.z + off; dimLine(g, V(x, mn.y, z), V(x, mx.y, z), V(0.03, 0, 0)); const l = dimLabel(e.spec.h); l.position.set(x + 0.02, (mn.y + mx.y) / 2, z); g.add(l); }
+  const card = dimLabel(e.name, e.spec.note || ''); card.position.set((mn.x + mx.x) / 2, mx.y + 0.11, (mn.z + mx.z) / 2); g.add(card);
+  return g;
+}
+function DIM(name, objs, spec, ver) { if (objs && objs.length) DIMS.push({name, objs, spec, ver, on: false, g: null}); }
+function refreshDims() {
+  DIMS.forEach(e => {
+    const L = LAYERS.find(l => l.name === e.layer);
+    const show = e.on && (!e.ver || e.ver === boothVersion) && !(L && L.hidden);
+    if (show && !e.g) { e.g = buildDim(e); if (e.g) dimRoot.add(e.g); }
+    if (e.g) e.g.visible = show;
+  });
+}
+function setupDims(root) {
+  const byName = re => { const a = []; root.traverse(o => { if (o.isMesh && re.test(nm(o))) a.push(o); }); return a; };
+  const lay = n => (LAYERS.find(l => l.name === n) || {objs: []}).objs;
+  DIM('พื้นยก', byName(/^Platform$/), {w: '2,800', d: '2,800', h: '40', note: 'พื้นยก มม.'});
+  DIM('เคาน์เตอร์ล้อเลื่อน', byName(/^(Cart body|Oak top)$/), {w: '2,040', d: '1,040', h: '960', note: 'สูงจากพื้นห้าง · ล้อ 75 มม.'});
+  DIM('ผนังหลัง (A)', byName(/^Back wall$/), {w: '2,800', h: '2,400', note: 'หนา 80 · สูงจากพื้นห้าง'}, 'A');
+  DIM('ผนังข้าง (A)', byName(/^Side wall$/), {d: '1,100', h: '2,400', note: 'หนา 80'}, 'A');
+  DIM('แผงผนังกล้อง (A)', byName(/^Camera wall panel$/), {w: '1,240', h: '1,040', note: 'ขอบล่างสูง 860'}, 'A');
+  DIM('จอทีวี (A)', byName(/^Screen bezel/), {w: '1,232', h: '710', note: '55 นิ้ว · กึ่งกลางสูง 1,450'}, 'A');
+  DIM('ขาตั้งทีวี (B)', lay('จอทีวี').filter(o => !o.isMesh), {w: '800', h: '1,810', note: 'ฐาน 800×600 · ล้อเบรก 75 มม.'}, 'B');
+  DIM('แท่นโชว์กล้อง', lay('แท่นโชว์กล้อง').filter(o => o.parent === props && o.geometry && o.geometry.type === 'BoxGeometry'), {w: '880', note: 'แท่น 240×240 สูง 60 / 100 / 140 · แท่นกลม Ø200×200'});
+  DIM('เก้าอี้พนักงาน', lay('เก้าอี้พนักงาน'), {h: '680', note: 'เบาะ Ø390 · สูงเบาะ 650–700'});
+  DIM('ต้นไม้', lay('ต้นไม้'), {h: '950', note: 'กระถาง Ø260 สูง 360'});
+  DIM('ชั้นโบรชัวร์', lay('ชั้นโบรชัวร์'), {h: '1,200', note: 'ฐาน 300×300 · A4 3 ช่อง'});
+  DIM('ถังขยะ', lay('ถังขยะ'), {h: '340', note: 'Ø240 · 15 ลิตร'});
+  DIM('เสากล้องเดโม่ (B)', lay('เสากล้องเดโม่ (B)'), {h: '2,350', note: 'ตู้ฐาน 420×420×500 · สูงจากพื้นห้าง'}, 'B');
+  DIM('ไฟ LED ผนังกล้อง (A)', lay('ไฟ LED ผนังกล้อง (A)'), {w: '1,180', note: 'LED 24V 3000K ซ่อนใต้ขอบ'}, 'A');
+  DIMS.forEach(e => { e.layer = ({'จอทีวี (A)': 'จอทีวี', 'ขาตั้งทีวี (B)': 'จอทีวี', 'แผงผนังกล้อง (A)': 'ผนังโชว์กล้อง (A)'})[e.name] || e.name; });
+}
 // ---- 7. Post-Processing (GTAO Contact Shadows + Optical Bloom + ACES Output) ----
 const composer = new EffectComposer(R);
 composer.addPass(new RenderPass(S, C));
@@ -849,7 +929,7 @@ barEl.innerHTML =
   '<span class="sep"></span>' +
   `<button id="verA" aria-pressed="${boothVersion === 'A'}">มีผนังหลัง</button>` +
   `<button id="verB" aria-pressed="${boothVersion === 'B'}">ไม่มีผนัง</button>` +
-  '<button id="layB" aria-pressed="false">เฟอร์นิเจอร์</button>';
+  '<button id="layB" aria-pressed="false">เฟอร์นิเจอร์ · ขนาด</button>';
 
 let goal = null, walk = false, yaw = 0, pitch = 0;
 const keys = {};
@@ -902,6 +982,7 @@ barEl.addEventListener('click', e => {
       S.background = new THREE.Color(0x14151a);
     }
   } else if (b.id === 'layB') {
+    if (typeof buildLayerPanel === 'function') buildLayerPanel();
     const p = document.getElementById('layers'); if (p) { p.classList.toggle('on'); b.setAttribute('aria-pressed', p.classList.contains('on')); }
   } else if (b.id === 'verA' || b.id === 'verB') {
     setBoothVersion(b.id === 'verA' ? 'A' : 'B');
@@ -981,6 +1062,7 @@ function loop(t) {
     last = t;
   }
   composer.render();
+  if (dimRoot.children.length) { R.autoClear = false; R.clearDepth(); R.render(dimScene, C); R.autoClear = true; }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);

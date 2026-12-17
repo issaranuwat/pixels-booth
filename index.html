@@ -546,6 +546,113 @@ new GLTFLoader().load('booth.glb?v=3', gltf => {
   pctEl.textContent = 'โหลดไม่สำเร็จ: กรุณาเปิดผ่าน ./serve.sh';
 });
 
+// ---- 6b. Staff & retail props (stools, back cabinet, stock boxes, plant, brochure stand, bin) ----
+const props = new THREE.Group(); props.name = 'Props'; S.add(props);
+{
+  const PH = 0.04; // platform top
+  const pm = (o) => new THREE.MeshPhysicalMaterial(o);
+  const M = {
+    white: pm({color: 0xf4f4f2, roughness: 0.38, clearcoat: 0.2, clearcoatRoughness: 0.34, envMapIntensity: 0.65}),
+    graphite: pm({color: 0x2b2e34, roughness: 0.5, metalness: 0.4, envMapIntensity: 0.6}),
+    steel: pm({color: 0xc9ccd1, roughness: 0.22, metalness: 1.0, envMapIntensity: 0.9}),
+    oak: pm({map: oakTex, roughness: 0.46, clearcoat: 0.2, clearcoatRoughness: 0.35, envMapIntensity: 0.8}),
+    fabric: pm({color: 0xd6d2ca, roughness: 0.95, sheen: 0.6, sheenColor: new THREE.Color(0xffffff), sheenRoughness: 0.8, envMapIntensity: 0.4}),
+    leaf: pm({color: 0x3c6a38, roughness: 0.55, sheen: 0.3, side: THREE.DoubleSide, envMapIntensity: 0.5}),
+    stem: pm({color: 0x5b4632, roughness: 0.9}),
+    soil: pm({color: 0x2a2018, roughness: 1}),
+    acrylic: pm({color: 0xffffff, roughness: 0.02, transmission: 0.9, thickness: 0.005, transparent: true, opacity: 0.35, envMapIntensity: 1.2})
+  };
+  const add = (geo, mat, x, y, z, par = props) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; par.add(m); return m; };
+  const canvasMat = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return pm({map: t, roughness: 0.6, envMapIntensity: 0.5}); };
+
+  // -- bar stools for staff (seat 70 cm, counter 92 cm) --
+  const seatProfile = [[0,0],[0.165,0],[0.188,0.012],[0.196,0.035],[0.19,0.058],[0.17,0.07],[0.0,0.074]].map(p => new THREE.Vector2(p[0], p[1]));
+  function stool(x, z, rot) {
+    const g = new THREE.Group(); g.position.set(x, PH, z); g.rotation.y = rot; props.add(g);
+    add(new THREE.CylinderGeometry(0.2, 0.205, 0.012, 48), M.graphite, 0, 0.006, 0, g);
+    add(new THREE.CylinderGeometry(0.021, 0.021, 0.62, 24), M.steel, 0, 0.32, 0, g);
+    const ring = add(new THREE.TorusGeometry(0.16, 0.008, 12, 64), M.steel, 0, 0.29, 0, g); ring.rotation.x = Math.PI / 2;
+    [0, 1, 2, 3].forEach(i => { const sp = add(new THREE.CylinderGeometry(0.006, 0.006, 0.16, 8), M.steel, Math.cos(i * Math.PI / 2) * 0.08, 0.29, Math.sin(i * Math.PI / 2) * 0.08, g); sp.rotation.z = Math.PI / 2; sp.rotation.y = -i * Math.PI / 2; });
+    add(new THREE.CylinderGeometry(0.12, 0.09, 0.03, 32), M.graphite, 0, 0.63, 0, g);
+    add(new THREE.LatheGeometry(seatProfile, 48), M.fabric, 0, 0.645, 0, g);
+    const back = add(new THREE.CylinderGeometry(0.19, 0.19, 0.11, 40, 1, true, Math.PI * 0.68, Math.PI * 0.64), M.oak, 0, 0.79, 0, g);
+    back.material = M.oak.clone(); back.material.side = THREE.DoubleSide;
+    [-0.55, 0.55].forEach(a => add(new THREE.CylinderGeometry(0.007, 0.007, 0.1, 8), M.steel, Math.sin(Math.PI + a) * 0.185, 0.73, Math.cos(Math.PI + a) * 0.185, g));
+  }
+  stool(-0.42, -0.58, 0.15);
+  stool(0.38, -0.62, -0.2);
+
+  // -- low storage cabinet under the screen (stock + staff things) --
+  const cx = 0.62, cw = 1.04, cd = 0.42, ch = 0.72, cz = -1.32 + cd / 2;
+  add(new THREE.BoxGeometry(cw - 0.06, 0.05, cd - 0.05), M.graphite, cx, PH + 0.025, cz);
+  add(new THREE.BoxGeometry(cw, ch - 0.05, cd), M.white, cx, PH + 0.05 + (ch - 0.05) / 2, cz);
+  add(new THREE.BoxGeometry(cw + 0.02, 0.025, cd + 0.02), M.oak, cx, PH + ch + 0.0125, cz);
+  const groove = pm({color: 0x9a9ca0, roughness: 0.6});
+  [-cw / 6, cw / 6].forEach(dx => add(new THREE.BoxGeometry(0.004, ch - 0.12, 0.004), groove, cx + dx, PH + 0.05 + (ch - 0.05) / 2, cz + cd / 2 + 0.001));
+  [-cw / 3, 0, cw / 3].forEach(dx => add(new THREE.BoxGeometry(0.1, 0.012, 0.012), M.steel, cx + dx + (dx <= 0 ? 0.11 : -0.11), PH + ch - 0.09, cz + cd / 2 + 0.008));
+
+  // -- PIXELS product boxes on the cabinet --
+  const boxFront = canvasMat(400, 400, (g, w, h) => {
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#e9edf5'; g.beginPath(); g.arc(w * 0.5, h * 0.42, w * 0.2, 0, 7); g.fill();
+    g.fillStyle = '#2b2e34'; g.beginPath(); g.arc(w * 0.5, h * 0.42, w * 0.11, 0, 7); g.fill();
+    g.fillStyle = '#0d0f14'; g.beginPath(); g.arc(w * 0.5, h * 0.42, w * 0.05, 0, 7); g.fill();
+    g.fillStyle = '#1240e0'; g.fillRect(0, h * 0.74, w, h * 0.26);
+    g.fillStyle = '#fff'; g.font = `600 ${h * 0.13}px "Space Grotesk", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('PIXELS', w / 2, h * 0.87);
+  });
+  const boxPlain = pm({color: 0xf7f7f5, roughness: 0.7});
+  const boxMats = [boxPlain, boxPlain, boxPlain, boxPlain, boxFront, boxPlain];
+  const top = PH + ch + 0.025, bz = cz + 0.02;
+  [[0.88, 0], [1.05, 0], [0.965, 1]].forEach(([x, row], i) => {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.15), boxMats);
+    b.position.set(x, top + 0.075 + row * 0.15, bz); b.rotation.y = (i - 1) * 0.06; b.castShadow = b.receiveShadow = true; props.add(b);
+  });
+
+  // -- tall potted plant, back-right corner --
+  const px = 1.24, pz = -1.12;
+  add(new THREE.CylinderGeometry(0.13, 0.11, 0.36, 40), M.graphite, px, PH + 0.18, pz);
+  add(new THREE.CylinderGeometry(0.12, 0.12, 0.01, 32), M.soil, px, PH + 0.355, pz);
+  const leafGeo = new THREE.SphereGeometry(1, 12, 8); leafGeo.scale(0.045, 0.004, 0.11); leafGeo.translate(0, 0, 0.1);
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < 3; k++) {
+    const sx = px + (k - 1) * 0.04, sz = pz + (k % 2 ? 0.03 : -0.02), hgt = 1.05 + k * 0.12;
+    const st = add(new THREE.CylinderGeometry(0.008, 0.012, hgt, 8), M.stem, sx, PH + 0.36 + hgt / 2, sz); st.rotation.z = (k - 1) * 0.08;
+    for (let i = 0; i < 26; i++) {
+      const y = PH + 0.7 + rnd() * (hgt - 0.3), a = rnd() * Math.PI * 2;
+      const lf = new THREE.Mesh(leafGeo, M.leaf);
+      lf.position.set(sx + (k - 1) * 0.08 * (y - 0.4), y, sz);
+      lf.rotation.set(-0.5 - rnd() * 0.6, a, (rnd() - 0.5) * 0.4, 'YXZ');
+      lf.scale.setScalar(0.8 + rnd() * 0.6); lf.castShadow = true; props.add(lf);
+    }
+  }
+
+  // -- brochure stand, front-left of the platform, facing the aisle --
+  const bs = new THREE.Group(); bs.position.set(-1.12, PH, 1.08); bs.rotation.y = 0.35; props.add(bs);
+  add(new THREE.BoxGeometry(0.3, 0.012, 0.3), M.graphite, 0, 0.006, 0, bs);
+  add(new THREE.BoxGeometry(0.03, 1.2, 0.03), M.graphite, 0, 0.6, -0.02, bs);
+  add(new THREE.BoxGeometry(0.26, 0.78, 0.01), M.graphite, 0, 0.84, -0.005, bs);
+  const brochure = canvasMat(420, 600, (g, w, h) => {
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#1240e0'; g.fillRect(0, 0, w, h * 0.2);
+    g.fillStyle = '#fff'; g.font = `600 ${h * 0.08}px "Space Grotesk", sans-serif`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('PIXELS', w * 0.08, h * 0.1);
+    const gr = g.createLinearGradient(0, h * 0.24, 0, h * 0.62); gr.addColorStop(0, '#dfe5ee'); gr.addColorStop(1, '#b9c3d3');
+    g.fillStyle = gr; g.fillRect(w * 0.08, h * 0.24, w * 0.84, h * 0.38);
+    g.fillStyle = '#f4f4f2'; g.beginPath(); g.ellipse(w * 0.5, h * 0.43, w * 0.16, h * 0.08, 0, 0, 7); g.fill();
+    g.fillStyle = '#1a1c21'; g.beginPath(); g.arc(w * 0.5, h * 0.44, w * 0.06, 0, 7); g.fill();
+    g.fillStyle = '#c9ced8'; [0.68, 0.73, 0.78, 0.83].forEach((y, i) => g.fillRect(w * 0.08, h * y, w * (i == 3 ? 0.5 : 0.84), h * 0.022));
+  });
+  [1.13, 0.86, 0.59].forEach(y => {
+    add(new THREE.BoxGeometry(0.235, 0.006, 0.05), M.acrylic, 0, y - 0.105, 0.025, bs);
+    const front = add(new THREE.BoxGeometry(0.235, 0.12, 0.004), M.acrylic, 0, y - 0.05, 0.05, bs);
+    const br = add(new THREE.BoxGeometry(0.21, 0.29, 0.006), [M.white, M.white, M.white, M.white, brochure, M.white], 0, y + 0.03, 0.025, bs);
+    br.rotation.x = -0.08;
+  });
+
+  // -- waste bin behind the counter --
+  add(new THREE.CylinderGeometry(0.12, 0.11, 0.34, 40, 1, true), M.graphite.clone(), 0.92, PH + 0.17, -0.42).material.side = THREE.DoubleSide;
+  add(new THREE.CylinderGeometry(0.11, 0.11, 0.01, 32), M.graphite, 0.92, PH + 0.005, -0.42);
+}
+
 // ---- 7. Post-Processing (GTAO Contact Shadows + Optical Bloom + ACES Output) ----
 const composer = new EffectComposer(R);
 composer.addPass(new RenderPass(S, C));

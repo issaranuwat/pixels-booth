@@ -79,7 +79,7 @@ function pdf(pages){
   return new Blob(chunks,{type:'application/pdf'});
 }
 
-function renderViews({scene,renderer,hide},span){
+function renderViews({scene,renderer,hide},span,cx=0,cz=0){
   const previous=scene.background;
   const visibility=hide.map(o=>o.visible);
   const target=renderer.getRenderTarget();
@@ -92,9 +92,10 @@ function renderViews({scene,renderer,hide},span){
     scene.background=new THREE.Color(0xffffff);
     renderer.setRenderTarget(rt);
     const camera=new THREE.OrthographicCamera(-span/2,span/2,span/2,-span/2,.01,30);
-    for(const [x,y,z] of [[0,1.2,9],[9,1.2,0],[4,4.5,6]]){
-      camera.position.set(x,y,z);
-      camera.lookAt(0,1.2,0);
+    const far=Math.max(9,span+3);
+    for(const [x,y,z] of [[0,1.2,far],[far,1.2,0],[4*far/9,4.5*far/9,6*far/9]]){
+      camera.position.set(cx+x,y,cz+z);
+      camera.lookAt(cx,1.2,cz);
       camera.zoom=x===4?.76:1;
       camera.updateProjectionMatrix();
       renderer.setClearColor(0xffffff,1);
@@ -152,6 +153,9 @@ function sheets(context){
     g.fillText(String(value),x,y,width);
   }
   function rect(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h);}
+  // booth footprint (3 × 3 m unless the style panel made it bigger: it grows to +x / +z)
+  const {W:BW,D:BD}=globalThis.boothSize||{W:3,D:3};
+  const mm=v=>Math.round(v*1000).toLocaleString('en-US');
   function page(title){
     const canvas=document.createElement('canvas');
     canvas.width=3360; canvas.height=2376;
@@ -160,7 +164,7 @@ function sheets(context){
     rect(0,0,1680,1188,'white');
     rect(50,42,8,69,teal);
     text('PIXELS   /   '+title,80,64,33,ink,600,1150);
-    text('บูธ 3 × 3 ม.   •   ผังที่จัดไว้ ณ '+date+'   •   หน่วยมิลลิเมตร',80,103,18,grey);
+    text('บูธ '+BW+' × '+BD+' ม.   •   ผังที่จัดไว้ ณ '+date+'   •   หน่วยมิลลิเมตร',80,103,18,grey);
     text('แบบประสานงานและขอราคา',1630,63,21,teal,600,420,'right');
     text('ผังบูธและรายการวัสดุ',1630,98,18,grey,400,420,'right');
     rect(50,132,1580,2,ink);
@@ -176,21 +180,22 @@ function sheets(context){
     text(label,length/2,0,18,ink,600,99,'center');g.restore();
   }
   const height=Math.max(0,...rows.map(i=>i.pose[3]+i.h));
-  const span=Math.max(3.35,2*(height-1.2)+.25,...rows.map(i=>2*Math.max(Math.abs(i.pose[0]),Math.abs(i.pose[1]))+.3));
-  const [front,side,angle]=renderViews(context,span);
+  const vx=(BW-3)/2, vz=(BD-3)/2;   // middle of the booth: views are centred on it
+  const span=Math.max(3.35,BW+.35,BD+.35,2*(height-1.2)+.25,...rows.map(i=>2*Math.max(Math.abs(i.pose[0]-vx),Math.abs(i.pose[1]-vz))+.3));
+  const [front,side,angle]=renderViews(context,span,vx,vz);
   const sections=Math.max(1,Math.ceil(main.length/15));
   for(let n=0;n<sections;n++){
     page('ผังพื้นและตำแหน่งติดตั้ง'+(sections>1?'  '+(n+1)+'/'+sections:''));
-    const k=244, cx=497, cy=638;
+    // 732 px for the longer side: 3 m → 244 px per metre, as before
+    const k=732/Math.max(BW,BD), pw=BW*k, pd=BD*k, cx=131+1.5*k, cy=272+1.5*k;
     const group=main.slice(n*15,n*15+15);
-    dim(131,175,732,'3,000');
-    dim(84,1004,732,'3,000',true);
-    text('ด้านหลัง',cx,233,19,grey,500,200,'center');
-    rect(131,272,732,732,'#eaf0f2');
-    for(let j=0;j<=30;j++){
-      const c=j%5?'#d9e3e6':'#acbdc2';
-      rect(131+j*k/10,272,1,732,c);rect(131,272+j*k/10,732,1,c);
-    }
+    dim(131,175,pw,mm(BW));
+    dim(84,272+pd,pd,mm(BD),true);
+    text('ด้านหลัง',131+pw/2,233,19,grey,500,200,'center');
+    rect(131,272,pw,pd,'#eaf0f2');
+    const step=Math.max(BW,BD)>6?5:1;   // keep the grid readable on big booths
+    for(let j=0;j<=BW*10;j+=step) rect(131+j*k/10,272,1,pd,j%5?'#d9e3e6':'#acbdc2');
+    for(let j=0;j<=BD*10;j+=step) rect(131,272+j*k/10,pw,1,j%5?'#d9e3e6':'#acbdc2');
     const draw=(i,color,fill)=>{
       const [x,z,a]=i.pose;
       g.save();g.translate(cx+x*k,cy+z*k);g.rotate(-a);
@@ -201,6 +206,10 @@ function sheets(context){
       g.restore();
     };
     rows.filter(i=>i.type==='platform').forEach(i=>draw(i,teal,'#ffffff50'));
+    if(BW>3||BD>3){   // extended platform: one outline round the whole raised floor
+      g.strokeStyle=teal;g.lineWidth=2;g.setLineDash([10,6]);
+      g.strokeRect(cx-1.4*k,cy-1.4*k,(BW-.2)*k,(BD-.2)*k);g.setLineDash([]);
+    }
     const ordered=[...main].sort((a,b)=>b.w*b.d-a.w*a.d);
     for(const i of ordered){
       const open=['arch','portal'].includes(i.type);
@@ -218,8 +227,8 @@ function sheets(context){
       text(i.code,x,y,16,'white',600,30,'center');
     }
 
-    text('▲   ด้านหน้าบูธ / ทางเดินห้าง',cx,1054,22,teal,600,470,'center');
-    text('ช่องตาราง 100 × 100 มม.',cx,1087,17,grey,400,820,'center');
+    text('▲   ด้านหน้าบูธ / ทางเดินห้าง',131+pw/2,Math.min(1054,272+pd+50),22,teal,600,470,'center');
+    text(step>1?'ช่องตาราง 500 × 500 มม.':'ช่องตาราง 100 × 100 มม.',131+pw/2,Math.min(1087,272+pd+83),17,grey,400,820,'center');
     text('รายการหลักในผังพื้น',940,184,23,ink,600);
     rect(939,217,690,45,ink);
     const cols=[955,1035,1350];
@@ -230,7 +239,7 @@ function sheets(context){
       [i.code,i.name,[i.w,i.d,i.h].map(number).join(' × ')].forEach((v,c)=>text(v,cols[c],y,17,c?ink:teal,500,[60,290,260][c]));
     });
     const platform=rows.find(i=>i.type==='platform');
-    text(platform?'พื้นยก '+number(platform.w)+' × '+number(platform.d)+'   •   หนา '+number(platform.h):'แปลนนี้ไม่มีพื้นยกที่แสดงอยู่',940,946,21,teal,600);
+    text(platform?'พื้นยก '+(BW>3||BD>3?mm(BW-.2)+' × '+mm(BD-.2):number(platform.w)+' × '+number(platform.d))+'   •   หนา '+number(platform.h):'แปลนนี้ไม่มีพื้นยกที่แสดงอยู่',940,946,21,teal,600);
     text(globalThis.boothWallNote||'ผนังและเฟรมสูง 2,360 + พื้นยก 40 = 2,400 มม. จากพื้นห้าง',940,993,18,ink,600,690);
     text('ขีดที่ขอบชิ้นงานแสดงด้านหน้าอ้างอิงของโมเดล',940,1028,18,grey);
     text('กรอบสีน้ำตาลแสดงขอบเขตซุ้มหรือเฟรมด้านบน',940,1063,18,grey);
@@ -242,10 +251,12 @@ function sheets(context){
     g.drawImage(image,x+60,199,642,642);
     const floor=520+1.2*642/span;
     if(height>0)dim(x+32,floor,height*642/span,number(height),true);
-    dim(x+381-1.5*642/span,854,3*642/span,'3,000');
+    const len=index?BD:BW;
+    // front view: x runs left→right from -1.5; side view (from +x): z runs right→left from -1.5
+    dim(x+381-(index?BD-1.5-vz:1.5+vx)*642/span,854,len*642/span,mm(len));
   }
   text('ระดับสูงสุดจากพื้นห้าง  '+number(height)+' มม.',64,930,26,ink,600);
-  text('พื้นที่บูธ  3,000 × 3,000 มม.  (9 ตร.ม.)',878,930,25,ink,600);
+  text('พื้นที่บูธ  '+mm(BW)+' × '+mm(BD)+' มม.  ('+(BW*BD)+' ตร.ม.)',878,930,25,ink,600);
   page('วัสดุและรายละเอียดงาน');
   g.drawImage(angle,32,185,820,820);
   text('ภาพสามมิติจากแปลนปัจจุบัน',430,1040,21,grey,500,600,'center');

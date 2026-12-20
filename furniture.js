@@ -2,6 +2,40 @@
 // Every piece is built once into a hidden group; the editor clones it when the user adds one.
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {buildMore} from './decor.js';
+import {buildEssentials} from './essentials.js';
+
+// Merge the meshes of one piece that share a material into a single mesh: far fewer draw calls per piece
+// (each draw costs ~0.05 ms on Apple GPUs in Chrome, and the scene is drawn up to three times a frame).
+function mergeByMaterial(g) {
+  g.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), buckets = new Map();
+  g.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || Array.isArray(o.material) || o.material.transparent) return;
+    const k = o.material.uuid + (o.castShadow ? 's' : '') + (o.userData.base ? 'b' : '');   // bases stay separate (hidden on a wall)
+    if (!buckets.has(k)) buckets.set(k, []);
+    buckets.get(k).push(o);
+  });
+  for (const list of buckets.values()) {
+    if (list.length < 2) continue;
+    const geos = list.map(o => {
+      const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+      for (const n of Object.keys(geo.attributes)) if (!['position', 'normal', 'uv'].includes(n)) geo.deleteAttribute(n);
+      if (!geo.attributes.uv) geo.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
+      geo.clearGroups();
+      return geo.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
+    });
+    const merged = mergeGeometries(geos, false);
+    if (!merged) continue;
+    const m = new THREE.Mesh(merged, list[0].material); m.castShadow = list[0].castShadow; m.receiveShadow = true;
+    if (list[0].userData.base) m.userData.base = true;
+    list.forEach(o => o.removeFromParent());
+    g.add(m);
+  }
+  // drop groups left empty by the merge
+  const empty = []; g.traverse(o => { if (o !== g && o.isGroup && !o.children.length) empty.push(o); }); empty.forEach(o => o.removeFromParent());
+}
 
 function noiseTexture(size, seed, lo, hi, blur = 0) {
   const c = document.createElement('canvas'); c.width = c.height = size;
@@ -76,22 +110,23 @@ export function buildFurniture({oakTex, screenMat, PH = 0.04}) {
   const item = (id, name, group, build, opt = {}) => {
     const g = new THREE.Group(); g.name = 'Furniture ' + id; g.position.y = opt.y ?? PH; root.add(g);
     build(g);
-    items.push({id: 'cat_' + id, name, group, object: g, top: !!opt.top, detail: opt.detail || ''});
+    mergeByMaterial(g);
+    items.push({id: 'cat_' + id, name, group, object: g, top: !!opt.top, detail: opt.detail || '', stretch: opt.stretch || '', tags: opt.tags || []});
   };
-  const seat = 'โต๊ะและที่นั่ง', show = 'โชว์สินค้า', deco = 'ป้ายและตกแต่ง';
+  const seat = 'เก้าอี้และโซฟา', table = 'โต๊ะ', show = 'ชั้นวางและโชว์', deco = 'ป้ายและตกแต่ง';
 
   // ---- tables & seating ----
-  item('barTable', 'โต๊ะบาร์กลม Ø600', seat, g => {
+  item('barTable', 'โต๊ะบาร์กลม Ø600', table, g => {
     drum(0.30, 0.025, 0.008, M.white, 0, 1.025, 0, g);
     cyl(0.03, 0.03, 1.0, M.graphite, 0, 0.525, 0, g);
     drum(0.22, 0.014, 0.005, M.black, 0, 0, 0, g);
   }, {top: true, detail: 'ท็อปขาวด้าน Ø600 • ขาเหล็กกราไฟต์ • สูง 1,050'});
-  item('demoTable', 'โต๊ะเดโม 1,200 × 600', seat, g => {
+  item('demoTable', 'โต๊ะเดโม 1,200 × 600', table, g => {
     box(1.2, 0.03, 0.6, M.oak, 0, 0.735, 0, g, 0.006);
     [[-0.56, -0.26], [0.56, -0.26], [-0.56, 0.26], [0.56, 0.26]].forEach(([x, z]) => box(0.03, 0.72, 0.03, M.white, x, 0.36, z, g, 0.004));
     box(1.1, 0.06, 0.02, M.white, 0, 0.69, -0.26, g, 0.004);
   }, {top: true, detail: 'ท็อปไม้โอ๊ก • ขาเหล็กพ่นขาว • สูง 750'});
-  item('sideTable', 'โต๊ะกลางไม้โอ๊ก Ø500', seat, g => {
+  item('sideTable', 'โต๊ะกลางไม้โอ๊ก Ø500', table, g => {
     drum(0.25, 0.03, 0.01, M.oak, 0, 0.42, 0, g);
     for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2; rod([Math.cos(a) * 0.16, 0.42, Math.sin(a) * 0.16], [Math.cos(a) * 0.21, 0, Math.sin(a) * 0.21], 0.008, M.black, g); }
   }, {top: true, detail: 'ไม้โอ๊ก Ø500 • ขาเหล็กดำ • สูง 450'});
@@ -205,20 +240,20 @@ export function buildFurniture({oakTex, screenMat, PH = 0.04}) {
     g.strokeStyle = '#00a5a8'; g.lineWidth = 10;
     if (round) { g.beginPath(); g.arc(w / 2, h / 2, w / 2 - 40, 0, 7); g.stroke(); } else g.strokeRect(36, 36, w - 72, h - 72);
   }, {roughness: 1, sheen: 1, sheenColor: new THREE.Color(0x7d8088), sheenRoughness: 0.8, bumpMap: weave, bumpScale: 0.0012, envMapIntensity: 0.25});
-  item('rugRound', 'พรมกลม Ø1,600', deco, g => { const r = mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.008, 96), rugMat(true), 0, 0.004, 0, g); r.castShadow = false; }, {detail: 'พรมขนสั้นสีเทาเข้ม ขอบเขียว CI • Ø1,600'});
-  item('rugRect', 'พรมสี่เหลี่ยม 2,000 × 1,400', deco, g => { const r = box(2.0, 0.008, 1.4, rugMat(false), 0, 0.004, 0, g); r.castShadow = false; }, {detail: 'พรมขนสั้นสีเทาเข้ม ขอบเขียว CI • 2,000 × 1,400'});
-  item('floorLamp', 'โคมไฟตั้งพื้น', deco, g => {
+  item('rugRound', 'พรมกลม Ø1,600', 'พรม', g => { const r = mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.008, 96), rugMat(true), 0, 0.004, 0, g); r.castShadow = false; }, {detail: 'พรมขนสั้นสีเทาเข้ม ขอบเขียว CI • Ø1,600'});
+  item('rugRect', 'พรมสี่เหลี่ยม 2,000 × 1,400', 'พรม', g => { const r = box(2.0, 0.008, 1.4, rugMat(false), 0, 0.004, 0, g); r.castShadow = false; }, {detail: 'พรมขนสั้นสีเทาเข้ม ขอบเขียว CI • 2,000 × 1,400'});
+  item('floorLamp', 'โคมไฟตั้งพื้น', 'ไฟส่องสว่าง', g => {
     drum(0.15, 0.025, 0.008, M.black, 0, 0, 0, g);
     cyl(0.009, 0.009, 1.32, M.steel, 0, 0.68, 0, g, 16);
     const shade = mesh(new THREE.CylinderGeometry(0.17, 0.2, 0.3, 48, 1, true), new THREE.MeshPhysicalMaterial({color: 0xf1e9dc, roughness: 0.9, side: THREE.DoubleSide, emissive: 0xffd9a8, emissiveIntensity: 0.6}), 0, 1.47, 0, g);
     shade.castShadow = false;
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 8), M.led); bulb.position.y = 1.44; g.add(bulb);
-    const light = new THREE.PointLight(0xffd9a8, 0.45, 2.2, 2); light.position.y = 1.4; g.add(light);
+    glow(0.9, 0.9, 0.002, g);   // no real light: every extra light slows the whole scene down
   }, {detail: 'โคมผ้าสีครีม • เสาสเตนเลส • สูง 1,620'});
-  item('partition', 'ฉากกั้นระแนงไม้', deco, g => {
+  item('partition', 'ฉากกั้นระแนงไม้', 'ไม้ระแนง', g => {
     for (let i = 0; i < 13; i++) box(0.04, 2.0, 0.03, M.oak, -0.42 + i * 0.07, 1.02, 0, g, 0.003);
     box(0.9, 0.02, 0.03, M.graphite, 0, 1.9, -0.025, g); box(0.9, 0.02, 0.03, M.graphite, 0, 0.2, -0.025, g);
-    [-0.4, 0.4].forEach(x => box(0.05, 0.02, 0.36, M.graphite, x, 0.01, 0, g, 0.005));
+    [-0.4, 0.4].forEach(x => { box(0.05, 0.02, 0.36, M.graphite, x, 0.01, 0, g, 0.005).userData.base = true; });
   }, {detail: 'ระแนงไม้โอ๊ก 13 ซี่ 40 × 30 • ขาเหล็กกราไฟต์ • 900 × 2,020'});
   item('wallShelf', 'ชั้นลอยติดผนัง', 'ของติดผนัง', g => {
     box(0.9, 0.03, 0.25, M.oak, 0, 0.015, 0, g, 0.004);
@@ -244,5 +279,7 @@ export function buildFurniture({oakTex, screenMat, PH = 0.04}) {
     const head = mesh(new THREE.SphereGeometry(0.1, 40, 20), M.skin, 0, 1.6, 0.012, g); head.scale.set(0.82, 1.08, 0.94);
   }, {detail: 'หุ่นเทียบขนาด สูง 1,700 (ไม่ต้องผลิต)'});
 
+  buildMore({item, M, mesh, box, cyl, drum, rod, glow, canvasMat, screenMat, PH, oakTex});
+  buildEssentials({item, M, mesh, box, cyl, drum, rod, screenMat, PH, oakTex});
   return {root, items, materials: M};
 }

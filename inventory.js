@@ -35,7 +35,8 @@ export function inventory(layout, place, assets) {
   add('hero','กล้อง DV02',table,meshes(/^Hero camera/),all,'heroStand');
   add('tablet','แท็บเล็ตพร้อมฐาน',table,ctrMoves.at(-1).objs,all,counter);
   if(ctrMoves.length===6) add('nvr','เครื่องบันทึก NVR',table,ctrMoves[3].objs,all,counter);
-  for(const [key,model] of Object.entries(products)) add('sku'+key,key==='macbook'?'MacBook 13 นิ้ว':'PIXELS '+key.toUpperCase(), key==='macbook'?table:'สินค้า',model);
+  const SKU_NAMES={macbook:'MacBook 13 นิ้ว',ptz2020:'PIXELS PTZ2020 (หมุนได้)',solar4g:'PIXELS Solar 4G (หมุนได้)'};
+  for(const [key,model] of Object.entries(products)) add('sku'+key,SKU_NAMES[key]||'PIXELS '+key.toUpperCase(), key==='macbook'?table:'สินค้า',model);
   add('back','ผนังหลัง',structure,meshes(/^Back wall/),'ACDFG');
   add('side','ผนังข้าง',structure,meshes(/^Side wall/),'ACDFG');
   add('arch','ซุ้มโค้ง',structure,place.gArch,'G');
@@ -99,6 +100,8 @@ export function inventory(layout, place, assets) {
   for(const f of assets.catalog||[]){
     add(f.id,f.name,f.group,f.object,'','',f.top);
     list.get(f.id).detail=f.detail;
+    list.get(f.id).stretch=f.stretch||'';
+    list.get(f.id).tags=f.tags||[];
   }
   return list;
 }

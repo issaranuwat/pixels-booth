@@ -39,7 +39,9 @@ export function buildMall(stoneMap) {
   function block(material, x, y, z, w, h, d, angle = 0) {
     if (!batches.has(material)) batches.set(material, []);
     batches.get(material).push([x, y, z, w, h, d, angle]);
+    return [material, batches.get(material).length - 1];
   }
+  const columns = [];   // {x, z, refs}: hidden when a bigger booth stands on them
 
   // Opposite retail frontage, recessed shop bays and stone piers.
   const back = -7.8;
@@ -106,8 +108,7 @@ export function buildMall(stoneMap) {
   // Structural columns, a dropped ceiling and narrow slots for aisle lighting.
   for (const x of [-10.6, 8.0]) {
     for (const z of [-4.2, 3.65, 11.5]) {
-      block(limestone, x, 2.15, z, 0.72, 4.3, 0.72);
-      block(bronze, x, 0.112, z, 0.75, 0.22, 0.75);
+      columns.push({x, z, refs: [block(limestone, x, 2.15, z, 0.72, 4.3, 0.72), block(bronze, x, 0.112, z, 0.75, 0.22, 0.75)]});
       block(plaster, x, 4.23, z, 0.86, 0.26, 0.86);
     }
     block(plaster, x, 4.16, 2, 0.92, 0.42, 27);
@@ -122,18 +123,30 @@ export function buildMall(stoneMap) {
 
   const unitBox = new THREE.BoxGeometry();
   const transform = new THREE.Object3D();
+  const instanced = new Map();
+  const place = (meshes, [x, y, z, w, h, d, angle], i, k = 1) => {
+    transform.position.set(x, y, z);
+    transform.rotation.y = angle;
+    transform.scale.set(w * k, h * k, d * k);
+    transform.updateMatrix();
+    meshes.setMatrixAt(i, transform.matrix);
+  };
   for (const [material, blocks] of batches) {
     const meshes = new THREE.InstancedMesh(unitBox, material, blocks.length);
-    blocks.forEach(([x, y, z, w, h, d, angle], i) => {
-      transform.position.set(x, y, z);
-      transform.rotation.y = angle;
-      transform.scale.set(w, h, d);
-      transform.updateMatrix();
-      meshes.setMatrixAt(i, transform.matrix);
-    });
+    instanced.set(material, meshes);
+    blocks.forEach((b, i) => place(meshes, b, i));
     meshes.computeBoundingSphere();
     const parent = [ceiling,slot,downlight].includes(material) ? roof : mall;
     parent.add(meshes);
   }
+  // booth bounds (platform, m): hide each column whose footprint is inside the booth + 30 cm
+  mall.userData.fitBooth = b => {
+    const touched = new Set();
+    for (const c of columns) {
+      const inside = c.x + 0.45 > b.minX - 0.4 && c.x - 0.45 < b.maxX + 0.4 && c.z + 0.45 > b.minZ - 0.4 && c.z - 0.45 < b.maxZ + 0.4;
+      for (const [material, i] of c.refs) { const m = instanced.get(material); place(m, batches.get(material)[i], i, inside ? 0 : 1); touched.add(m); }
+    }
+    touched.forEach(m => { m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); });
+  };
   return mall;
 }

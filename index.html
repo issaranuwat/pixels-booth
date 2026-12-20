@@ -60,7 +60,9 @@ html,body{margin:0;height:100%;background:#11100e;color:var(--ink);font:14px/1.5
 #tools,#editHead,.editing :is(.top,.bar,#arrange,#plan,#layers.on){display:none}
 .editing #tools,.editing #editHead{position:fixed;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;width:max-content;max-width:96vw;background:#152029f5;padding:10px;border-radius:16px;box-shadow:0 6px 24px #0003}
 .editing #tools{bottom:12px}
-.editing #editHead{top:10px;padding:9px 16px;font-size:13px}
+.editing #editHead{top:10px;padding:8px 12px;font-size:13px;gap:5px}
+#editHead button,#editHead select{padding:8px 11px!important}
+@media(max-width:1180px){#editHead button,#editHead select{padding:7px 8px!important;font-size:13px!important}#editHead #viewSel{max-width:118px}}
 #editTitle{color:#63e3d9}
 #tools output{width:100%;text-align:center;color:#8be4d8;font-size:12px}
 #tools output.warn{color:#ffb18c}
@@ -72,10 +74,10 @@ html,body{margin:0;height:100%;background:#11100e;color:var(--ink);font:14px/1.5
 #editHead button,#library button{border:0;border-radius:9px;padding:8px 13px;background:#35444e;color:white;font:500 14px "IBM Plex Sans Thai";cursor:pointer}
 #editHead #catalog,#editHead #done{background:#007e80}
 #tools>div,#library header{display:flex;align-items:center;justify-content:center;gap:5px;width:100%}
-.editing #tools{flex-direction:column;width:min(555px,96vw);flex-wrap:nowrap}
+.editing #tools{flex-direction:column;width:min(615px,96vw);flex-wrap:nowrap}
 #editPlan{background:#20373e;color:#86e9dc;border:0;border-radius:8px;font:600 14px "IBM Plex Sans Thai";padding:8px}
 #tools #remove{color:#ffb8ae}
-#tools #pick{flex:1}
+#tools #pick{flex:1;min-width:150px;max-width:260px;text-overflow:ellipsis}
 #tools #support{flex:1;max-width:175px}
 #tools button{white-space:nowrap;flex-shrink:0}
 #library{position:fixed;z-index:8;left:12px;top:82px;width:min(316px,94vw);max-height:calc(100dvh - 98px);overflow:auto;background:#152029fa;color:white;padding:15px;border:1px solid #ffffff30;border-radius:16px;box-shadow:0 5px 30px #0004}
@@ -119,6 +121,33 @@ html,body{margin:0;height:100%;background:#11100e;color:var(--ink);font:14px/1.5
 @media(max-width:760px){.bar{justify-content:flex-start;left:10px;right:10px;transform:none;max-width:none;scrollbar-width:none}.bar::-webkit-scrollbar{display:none}}
 :root{--fl-def:linear-gradient(135deg,#d9d4cc 50%,#3a3d42 50%);--fl-oak:#c9a57a;--fl-walnut:#6f5340;--fl-white:#f0efeb;--fl-concrete:#9d9b97;--fl-terrazzo:radial-gradient(circle at 30% 30%,#8f8a82 8%,transparent 9%),radial-gradient(circle at 70% 60%,#b9b4ab 10%,transparent 11%),#e4e1db;--fl-carpet:#45484d}
 #tools .row3{gap:6px;flex-wrap:wrap}
+#tools .more>div{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;width:100%}
+#tools [hidden]{display:none!important}
+#tools details.keys{width:100%}#tools details.keys summary{cursor:pointer;color:#75dace;font-size:11.5px;list-style:none}#tools details.keys summary::-webkit-details-marker{display:none}
+#tools #wallMount[aria-pressed=true]{background:#007e80}
+#tools #alignRow b{font-size:12px;color:#8be4d8;font-weight:600}
+#tools #alignRow button{min-width:34px;padding:7px 9px}
+#tools .prefs select{background:#0c151b;color:#fff;border:1px solid #ffffff2a;border-radius:8px;padding:5px 6px;font:500 12.5px "IBM Plex Sans Thai",sans-serif}
+#tools .prefs input[type=checkbox]{accent-color:#00b3b4}
+#editHead #viewSel{font:500 14px "IBM Plex Sans Thai",sans-serif;background:#22323b;color:#fff;border:0;border-radius:10px;padding:9px 8px}
+#editHead #gizmoSeg{display:inline-flex;gap:2px;background:#0c151b;border-radius:11px;padding:2px}
+#editHead #gizmoSeg button{min-width:36px;padding:7px 9px}
+#editHead #gizmoSeg button[aria-pressed=true]{background:#007e80}
+/* slimmer editing panel: one row of actions, details fold away, whole panel can shrink to a pill */
+.editing #tools{background:#152029e0;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:8px;gap:6px}
+#tools .more{display:flex;flex-direction:column;gap:6px;width:100%}
+#tools .more[hidden]{display:none}
+#tools #stretch b{font-size:12px;color:#8be4d8;font-weight:600}
+#tools .keys{color:#8fa9ad;font-size:11px;text-align:center;line-height:1.5}
+#tools #toolMin,#tools [data-turn],#tools #undo{min-width:38px;padding:9px 10px}
+#tools #more{background:#22323b}
+#tools.min{width:auto!important;padding:6px}
+#tools.min .main>:not(#toolMin,#pick),#tools.min .more,#tools.min output,#tools.min #alignRow{display:none!important}
+#tools.min #pick{max-width:46vw}
+#tools #tint{flex-wrap:wrap;row-gap:6px}
+#library nav.chips{position:sticky;top:-1px;z-index:2;display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;margin:0 0 6px;background:#16222a;scrollbar-width:none;grid-column:1/-1}
+#library nav.chips button{flex-shrink:0;width:auto!important;min-height:0!important;display:inline-flex!important;border-radius:99px!important;padding:6px 12px!important;font-size:12.5px!important;background:#22323b!important;color:#cfe;border:1px solid #ffffff1c;white-space:nowrap;flex-direction:row!important}
+#library nav.chips button[aria-pressed=true]{background:#007e80!important;color:#fff;border-color:#00b5b8}
 #tools label{display:flex;align-items:center;gap:4px;font-size:12px;color:#bfe9e3}
 #tools input[type=number]{width:74px;background:#0c151b;color:#fff;border:1px solid #ffffff2a;border-radius:8px;padding:7px 6px;font:500 13px "IBM Plex Sans Thai",sans-serif}
 #tint{gap:5px;flex-wrap:wrap}
@@ -136,6 +165,7 @@ html,body{margin:0;height:100%;background:#11100e;color:var(--ink);font:14px/1.5
 #stylePanel .sw i{display:block;width:26px;height:26px;border-radius:7px;border:1px solid #ffffff40}
 #stylePanel .shape{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #stylePanel .shape button{padding:9px 6px}
+#stylePanel .custom{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12px;color:#bfe9e3}#stylePanel .custom span{color:#75dace}#stylePanel .custom input{width:56px;background:#0c151b;color:#fff;border:1px solid #ffffff2a;border-radius:8px;padding:6px;font:500 13px "IBM Plex Sans Thai",sans-serif}
 #stylePanel button[aria-pressed=true]{border-color:#00d6d2;background:#0b4a4c}
 #stylePanel input[type=range]{width:100%;accent-color:#00b5b8}
 #stylePanel .hrow{display:flex;justify-content:space-between;color:#bfe9e3}
@@ -157,6 +187,37 @@ html,body{margin:0;height:100%;background:#11100e;color:var(--ink);font:14px/1.5
 #coach button{margin-top:8px;border:0;border-radius:9px;padding:8px 14px;background:#007e80;color:#fff;font:600 13px "IBM Plex Sans Thai",sans-serif;cursor:pointer}
 @media(max-width:600px){.corner{top:50px;right:10px;gap:6px}.corner button{padding:7px 9px;font-size:12.5px}}
 @media(max-width:600px){#stylePanel,#library{top:108px;max-height:calc(100dvh - 122px)}}
+/* game-style editor layer (Claude): quick bar on the piece, hover name, right-click menu */
+#tools .main [data-turn],#tools .main #dupe,#tools .main #remove,#tools .main #wallMount{display:none!important}
+#quick{position:fixed;z-index:7;transform:translate(-50%,-100%);display:flex;align-items:center;gap:3px;padding:4px 5px;border-radius:13px;background:#152029ee;border:1px solid #ffffff26;box-shadow:0 8px 22px #0006;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity .12s}
+#quick[hidden]{display:none}
+#quick.busy{opacity:0;pointer-events:none}
+#quick>button{min-width:33px;height:33px;padding:0 7px;border-radius:9px;border:0;background:#2b3a42;color:#eef7f7;font:600 15px/1 "IBM Plex Sans Thai",sans-serif;cursor:pointer;position:relative}
+#quick>button[hidden]{display:none}
+#quick>button:hover{background:#3f5560}
+#quick>button[aria-pressed=true]{background:#00b5b8;color:#06272a}
+#quick>button.danger:hover{background:#8a3434}
+#quick .qn{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8fe3e4;font:600 12px/1.2 "IBM Plex Sans Thai",sans-serif;padding:0 5px 0 4px}
+#quick [data-tip]:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;background:#0b1418;color:#fff;font:500 12px/1.3 "IBM Plex Sans Thai",sans-serif;padding:5px 8px;border-radius:7px;pointer-events:none;z-index:2}
+#quickPop{position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);background:#152029f8;border:1px solid #ffffff26;border-radius:12px;padding:9px;box-shadow:0 10px 26px #0007;color:#fff;font:500 12px "IBM Plex Sans Thai",sans-serif;width:max-content;max-width:min(360px,92vw)}
+#quickPop[hidden]{display:none}
+#quickPop b{display:block;color:#8fe3e4;margin:0 0 6px 2px;font-weight:600}
+#quickPop .sw{display:flex;flex-wrap:wrap;gap:6px}
+#quickPop .sw button{width:26px;height:26px;border-radius:50%;border:2px solid #ffffff40;background:var(--c);cursor:pointer;position:relative;padding:0}
+#quickPop .sw button[data-tint=""]{background:repeating-linear-gradient(45deg,#fff 0 3px,#ccc 3px 6px)}
+#quickPop .sw button[aria-pressed=true]{border-color:#00e5e6;box-shadow:0 0 0 2px #00b5b866}
+#quickPop .al{display:grid;grid-template-columns:repeat(3,auto);gap:5px}
+#quickPop .al.two{grid-template-columns:repeat(2,auto);margin-top:5px}
+#quickPop .al button{border:0;border-radius:8px;background:#2b3a42;color:#fff;font:500 12.5px "IBM Plex Sans Thai",sans-serif;padding:7px 9px;cursor:pointer;white-space:nowrap}
+#quickPop .al button:hover{background:#3f5560}
+#hoverTag{position:fixed;z-index:9;pointer-events:none;display:none;background:#0b1418e8;color:#fff;font:600 12px/1.3 "IBM Plex Sans Thai",sans-serif;padding:4px 8px;border-radius:7px;border:1px solid #ffffff22;white-space:nowrap}
+#ctxMenu{position:fixed;z-index:10;min-width:210px;background:#152029fa;border:1px solid #ffffff26;border-radius:12px;padding:5px;box-shadow:0 12px 30px #0008;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#ctxMenu[hidden]{display:none}
+#ctxMenu button{display:flex;justify-content:space-between;align-items:center;gap:18px;width:100%;padding:7px 10px;border:0;border-radius:8px;background:none;color:#eef7f7;font:500 13.5px/1.25 "IBM Plex Sans Thai",sans-serif;text-align:left;cursor:pointer}
+#ctxMenu button:hover{background:#2b3a42}
+#ctxMenu kbd{color:#8aa3a8;font:500 11.5px/1 "IBM Plex Sans Thai",sans-serif}
+#ctxMenu .danger{color:#ff9a9a}
+#ctxMenu hr{border:0;border-top:1px solid #ffffff1f;margin:4px 3px}
 </style>
 </head>
 <body>
@@ -171,14 +232,17 @@ html,body{margin:0;height:100%;background:#11100e;color:var(--ink);font:14px/1.5
 <div class="corner">
 <button id="shareB" title="คัดลอกลิงก์ของแบบที่จัดไว้ ส่งให้คนอื่นเปิดดูได้">🔗 แชร์ลิงก์</button>
 <button id="shotB" title="บันทึกภาพมุมที่เห็นอยู่เป็นไฟล์ PNG">📷 บันทึกภาพ</button>
+<button id="aiB" title="ให้ AI แต่งภาพมุมนี้ให้เหมือนถ่ายจริงในห้าง">✨ ภาพสมจริง AI</button>
 <button id="exportView" class="exportPlan" disabled>ส่งออกแปลน</button>
 <button id="arrange" disabled>✥ จัดบูธเอง</button>
 </div>
 <div id="toast" role="status"></div>
 <div id="coach" hidden><b>วิธีใช้</b> · ลากเพื่อหมุน · ถ่างนิ้วหรือเลื่อนล้อเมาส์เพื่อซูม<br>กด <b>แบบบูธ A–G</b> เพื่อดูแบบอื่น · กด <b>✥ จัดบูธเอง</b> เพื่อลองวางเฟอร์นิเจอร์ เปลี่ยนสีพื้นและผนัง<br><button id="coachOk">เข้าใจแล้ว</button></div>
-<div id="editHead"><select id="editPlan" aria-label="เลือกแปลน"></select><button id="catalog">＋ เพิ่มของ</button><button id="projection">มุมบน</button><button id="orbit" aria-pressed="false">หมุนมุมกล้อง</button><button id="styleBtn">🎨 พื้น · ผนัง</button><button class="exportPlan" disabled>ส่งออกแปลน</button><button id="shareE">🔗 แชร์</button><button id="done">เสร็จ</button></div>
+<div id="editHead"><select id="editPlan" aria-label="เลือกแปลน"></select><button id="catalog">＋ เพิ่มของ</button><select id="viewSel" aria-label="มุมมอง" title="มุมมอง"><option value="3d">3D อิสระ</option><option value="plan">มุมบน (แปลน)</option><option value="front">ด้านหน้า</option><option value="back">ด้านหลัง</option><option value="left">ด้านซ้าย</option><option value="right">ด้านขวา</option><option value="iso">ไอโซเมตริก</option></select><button id="fitAll" title="ดูทั้งบูธ (Home) · F = ซูมชิ้นที่เลือก">⌂</button><span id="gizmoSeg" role="group" aria-label="ตัวจับ"><button data-gz="translate" title="ตัวจับย้าย (1)">✥</button><button data-gz="rotate" title="ตัวจับหมุน (2)">⟳</button><button data-gz="scale" title="ตัวจับยืด (3)">⤢</button></span><button id="projection" hidden>มุมบน</button><button id="orbit" aria-pressed="false" title="หมุนมุมกล้องอย่างเดียว (คลิกแล้วไม่เลือกของ)">⟲ มุมกล้อง</button><button id="styleBtn">🎨 พื้น · ผนัง</button><button class="exportPlan" disabled>ส่งออกแปลน</button><button id="shareE">🔗 แชร์</button><button id="aiE" title="ให้ AI แต่งภาพมุมนี้ให้เหมือนถ่ายจริงในห้าง">✨ AI</button><button id="done">เสร็จ</button></div>
 <aside id="stylePanel" hidden aria-label="ปรับพื้นและผนัง">
 <header><strong>ปรับพื้นและผนัง</strong><button id="stClose">ปิด</button></header>
+<h3>ขนาดบูธ (ขยายไปทางขวาและด้านหน้า)</h3><div class="shape" id="stSize"></div>
+<div class="custom"><span>กำหนดเอง</span><label>กว้าง <input type="number" id="stW" step="0.1" inputmode="decimal"> ม.</label><label>ลึก <input type="number" id="stD" step="0.1" inputmode="decimal"> ม.</label></div>
 <h3>พื้นบูธ</h3><div class="sw" id="stFloor"></div>
 <h3>สีผนัง</h3><div class="sw" id="stWall"></div>
 <h3>ทรงผนัง</h3><div class="shape" id="stShape"></div>
@@ -193,14 +257,22 @@ html,body{margin:0;height:100%;background:#11100e;color:var(--ink);font:14px/1.5
 <div id="stock"></div>
 </aside>
 <div id="tools">
-<div><select id="pick" aria-label="ชิ้นงานในแปลน"></select>
-<button data-turn="1">↶ 10°</button><button data-turn="-1">↷ 10°</button>
-<button id="remove">ลบ</button></div>
+<div class="main"><button id="toolMin" title="ย่อแผงให้เล็ก" aria-label="ย่อแผง">▾</button><select id="pick" aria-label="ชิ้นงานในแปลน"></select>
+<button data-turn="1" title="หมุนซ้าย 10° (Q)" aria-label="หมุนซ้าย 10 องศา">↶</button><button data-turn="-1" title="หมุนขวา 10° (E)" aria-label="หมุนขวา 10 องศา">↷</button>
+<button id="wallMount" hidden title="ติดผนัง: ซ่อนฐาน แล้วชิดผนังที่ใกล้ที่สุด (M)">▥ ติดผนัง</button><button id="dupe" title="ทำซ้ำ (Ctrl/⌘ + D)">⧉ ทำซ้ำ</button><button id="remove" title="ลบ (Delete)">ลบ</button>
+<button id="undo" title="ย้อนกลับ (Ctrl/⌘ + Z)" aria-label="ย้อนกลับ">↩</button><button id="redo" title="ทำซ้ำขั้นที่ย้อน (Ctrl/⌘ + Shift + Z)" aria-label="ทำซ้ำขั้นที่ย้อน">↪</button><button id="more" aria-expanded="false" title="ตำแหน่ง ขนาด สี วัสดุ">ปรับละเอียด ▴</button></div>
+<div class="more" hidden>
 <div><select id="support" aria-label="วางบนหรือติดกับ"></select>
-<button data-lift="-1">↓ 1 ซม.</button><button data-lift="1">↑ 1 ซม.</button>
-<button id="undo">ย้อนกลับ</button><button id="reset">คืนผัง</button></div>
+<button data-lift="-1" title="ลดลง 1 ซม. (Page Down)">↓ 1 ซม.</button><button data-lift="1" title="ยกขึ้น 1 ซม. (Page Up)">↑ 1 ซม.</button><button id="drop" title="วางลงบนพื้นหรือโต๊ะด้านล่าง (G)">⤓ ลงพื้น</button><button id="reset" title="คืนของทุกชิ้นตามแบบ">คืนผัง</button></div>
+<div class="row3"><button id="lock" title="ล็อก / ปลดล็อก (L)">🔒 ล็อก</button><button id="hide" title="ซ่อน / แสดง (H)">◌ ซ่อน</button><button id="showAll" hidden title="แสดงทุกชิ้นที่ซ่อน (Alt + H)">แสดงที่ซ่อน</button></div>
 <div class="row3"><label>จากซ้าย <input type="number" id="posX" step="10" inputmode="numeric"> มม.</label><label>จากหน้า <input type="number" id="posY" step="10" inputmode="numeric"> มม.</label><label>หมุน <input type="number" id="posA" step="5" inputmode="numeric">°</label></div>
+<div class="row3"><label>สูงจากพื้นห้าง <input type="number" id="posH" step="10" inputmode="numeric"> มม.</label><label>เอียง X <input type="number" id="rotX" step="5" inputmode="numeric">°</label><label>Z <input type="number" id="rotZ" step="5" inputmode="numeric">°</label></div>
+<div class="row3" id="stretch" hidden><b>ขนาด</b><label>ยาว <input type="number" id="sizeW" step="50" inputmode="numeric"> มม.</label><label>ลึก <input type="number" id="sizeD" step="50" inputmode="numeric"> มม.</label><label>สูง <input type="number" id="sizeH" step="50" inputmode="numeric"> มม.</label></div>
 <div id="tint"></div>
+<div class="row3 prefs"><label>กริด <select id="snapGrid"><option value="auto">อัตโนมัติ</option><option value="0.01">1 ซม.</option><option value="0.05">5 ซม.</option><option value="0.1">10 ซม.</option><option value="0.5">50 ซม.</option><option value="0">ปิด</option></select></label><label><input type="checkbox" id="snapObj"> ชิดของ/ผนัง</label><label><input type="checkbox" id="clashOn"> เตือนชน</label><label><input type="checkbox" id="dimsOn"> เส้นบอกระยะ</label></div>
+<details class="keys"><summary>⌨ ปุ่มลัด</summary>Shift + คลิก เลือกหลายชิ้น · ลากกรอบในมุมบน · Ctrl/⌘ + A ทั้งหมด · Delete ลบ · Q / E หมุน · ลูกศร 1 ซม. (Shift 10 ซม.) · Page Up / Down ยก · G ลงพื้น · L ล็อก · M ระแนงติดผนัง · H ซ่อน · F ซูมชิ้นที่เลือก · Home ดูทั้งบูธ · 1 / 2 / 3 ย้าย / หมุน / ยืด (0 ปิด) · Ctrl/⌘ + D ทำซ้ำ · Ctrl/⌘ + G จัดกลุ่ม · Ctrl/⌘ + Z / Shift + Z ย้อน / ทำซ้ำ · คลิกขวา เมนูคำสั่ง · ลากจุดกลมที่ขอบชิ้น ยืด / หด · W A S D บิน · Space ขึ้น · Shift / C ลง · Esc ออก</details>
+</div>
+<div class="row3" id="alignRow" hidden><b>จัดแนว</b><button data-align="left" title="ชิดซ้าย">⇤</button><button data-align="cx" title="กึ่งกลางแนวกว้าง">↔</button><button data-align="right" title="ชิดขวา">⇥</button><button data-align="back" title="ชิดหลัง">⤒</button><button data-align="cz" title="กึ่งกลางแนวลึก">↕</button><button data-align="front" title="ชิดหน้า">⤓</button><button data-align="distX" title="เว้นระยะเท่ากัน แนวกว้าง">⋯</button><button data-align="distZ" title="เว้นระยะเท่ากัน แนวลึก">⋮</button><button id="group" title="จัดกลุ่ม (Ctrl/⌘ + G)">▣ กลุ่ม</button><button id="ungroup" title="แยกกลุ่ม (Ctrl/⌘ + Shift + G)">แยก</button></div>
 <output></output>
 </div>
 <section id="plan" aria-label="แบบบูธ"></section>
@@ -239,6 +311,7 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {buildMall} from './mall-scene.js';
 import {buildFurniture} from './furniture.js';
 import {createStudio} from './studio.js';
+import {setupAIRender} from './ai-render.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const cv = document.getElementById('view');
@@ -316,6 +389,7 @@ const oakTex = tileTexture('oak_wood.jpg');
 const stoneTex = tileTexture('mall_stone.jpg');
 stoneTex.repeat.set(19, 19);
 const mall = buildMall(tileTexture('mall_stone.jpg'));
+globalThis.fitMall = b => { mall.userData.fitBooth?.(b); R.shadowMap.needsUpdate = true; };
 S.add(mall);
 const roof = mall.getObjectByName('Ceiling');
 function updateCeiling() {
@@ -524,7 +598,7 @@ const screenMat = new THREE.MeshBasicMaterial({map: st, toneMapped: false});
 const pctEl = document.getElementById('pct'), bar = document.getElementById('prog');
 // real PIXELS products (built in blender/products/build_products.py from the product photos)
 const PRODUCTS = {};
-const prodReady = Promise.all(['dome', 'd5', 'ptz', 'bullet', 'dv02', 'd2', 'nvr','macbook'].map(k => new Promise(res => new GLTFLoader().load(k==="macbook" ? "models/MacBook.glb" : `models/pixels-${k}.glb?v=1`, g => {
+const prodReady = Promise.all(['dome', 'd5', 'ptz', 'bullet', 'dv02', 'd2', 'nvr', 'ptz2020', 'solar4g', 'macbook'].map(k => new Promise(res => new GLTFLoader().load(k==="macbook" ? "models/MacBook.glb" : `models/pixels-${k}.glb?v=1`, g => {
   g.scene.traverse(o => {
     if (!o.isMesh) return;
     o.castShadow = o.receiveShadow = true;
@@ -1111,11 +1185,13 @@ function afterBoothLoad(root) {
   S.add(catalog.root);
   studio = createStudio({scene:S, oakTex, walls:wallsMain, headerLogo, laminate:PLACE.laminate,
     invalidate() { reflectionDirty=true; R.shadowMap.needsUpdate=true; },
+    onBefore(prev) { editor?.recordStyle(prev); },
     onChange() { refreshVis(); editor?.refresh(); }});
   editor = createEditor({
     scene:S, canvas:cv, perspective:C, controls:O, place:PLACE, layouts:LAYOUTS, setLayout,
     assets:{cartParts,smallLogo,bigLogo,ctrMoves,counterWash,logoHalo,screenGlow,verA,
-      meshes,nm,screenMat,wallParts,headerLogo,products:PRODUCTS,swap:SWAP,catalog:catalog.items,oakTex,thumb:requestThumb},
+      meshes,nm,screenMat,wallParts,headerLogo,products:PRODUCTS,swap:SWAP,catalog:catalog.items,materials:catalog.materials,oakTex,thumb:requestThumb,
+      studio, restyle() { refreshVis(); studio.render(); }},
     invalidate() { reflectionDirty=true; R.shadowMap.needsUpdate=true; },
     toggle(on, spatial) {
       if (walk) { setWalk(false); setView(0); }
@@ -1142,6 +1218,7 @@ function afterBoothLoad(root) {
       }
     }
   });
+  globalThis.boothEditor = editor;   // for the smoke test / debugging
   setupExport(()=>({layout,scene:S,renderer:R,hide:[mall,mirror,floor,editor.guides],items:editor.visibleItems()}));
   setupDims(root);
   buildLayerPanel();
@@ -1286,6 +1363,7 @@ function refreshVis() {
   counterWash.visible = layout.id === 'A' || layout.id === 'B';
   logoHalo.visible = screenGlow.visible = layout.id === 'A';
   studio?.apply(layout);
+  fitShadow();
   studio?.render();
   editor?.load(layout);
   reflectLayers();
@@ -1467,7 +1545,7 @@ function buildOldKit(root) {
 
   // ===== Layout E: free-standing slat totem with the demo camera =====
   const tot = grp(1.06, -1.06); tot.name = 'Slat totem';
-  box(0.56, 0.10, 0.36, M.white, 0, 0.05, 0, tot);
+  box(0.56, 0.10, 0.36, M.white, 0, 0.05, 0, tot).userData.base = true;   // hidden when the totem goes on a wall
   const sp = slatPanel(0.50, 2.10, tot, true); sp.position.y = 0.10;
   const pomE = letters(['Peace', 'of Mind'], 0.30, {font: '600 120px "Space Grotesk", sans-serif', lh: 130, color: '#1d1f23'}); pomE.position.set(0, 1.45, 0.034); tot.add(pomE);
   const demo = camSrc('Demo cam 1');
@@ -1576,6 +1654,22 @@ function buildOldKit(root) {
   const recOn = new THREE.Color(0x00b5b8).multiplyScalar(2.4), recOff = new THREE.Color(0x0a3a3b);
   const recMat = new THREE.MeshBasicMaterial({color: recOn.clone(), toneMapped: false});
   ANIM.push(t => recMat.color.copy(Math.floor(t / 650) % 2 ? recOff : recOn));
+  // pan / tilt cameras (PTZ2020, Solar 4G): every copy in the scene sweeps slowly, each on its own phase
+  let rotors = [], rotorScan = -1e9; const rest = new Map();   // rest pose per part name (same for every copy)
+  const AX_Y = new THREE.Vector3(0, 1, 0), AX_X = new THREE.Vector3(1, 0, 0), qd = new THREE.Quaternion();
+  const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+  ANIM.push(t => {
+    if (t - rotorScan > 1000) {
+      rotorScan = t; rotors = [];
+      S.traverse(o => { const m = /^(PTZ2020|Solar4G)_(pan|tilt)$/.exec(o.name); if (m) { if (!rest.has(o.name)) rest.set(o.name, o.quaternion.clone()); rotors.push([o, m[2] === 'pan']); } });
+    }
+    for (const [o, pan] of rotors) {
+      if (!shown(o)) continue;
+      const ph = (o.parent?.parent?.id || o.id) * 1.7;
+      qd.setFromAxisAngle(pan ? AX_Y : AX_X, pan ? 0.75 * Math.sin(t * 0.00035 + ph) : 0.14 * Math.sin(t * 0.00052 + ph));
+      o.quaternion.copy(rest.get(o.name)).multiply(qd);
+    }
+  });
   const uShape = (xo, H, xi, Hi, Ro, Ri) => {
     const sh = new THREE.Shape();
     sh.moveTo(-xo, 0); sh.lineTo(-xo, H - Ro); sh.absarc(-xo + Ro, H - Ro, Ro, Math.PI, Math.PI / 2, true);
@@ -1853,7 +1947,27 @@ function setView(i) {
   const v = views[i];
   goal = {p: new THREE.Vector3(...v[1]), t: new THREE.Vector3(...v[2])};
   if (i === 2 && layout.ctr) { const d = new THREE.Vector3(layout.ctr[0] - OLD0.x, -0.07, layout.ctr[1] - OLD0.z + OLD_DZ); goal.p.add(d); goal.t.add(d); }
+  // bigger booth (style panel): wide views step back and aim at the middle of the whole booth
+  const bs = globalThis.boothSize;
+  if (bs && (bs.W > 3 || bs.D > 3) && i < 2) {
+    const f = 0.55 + 0.45 * Math.max(bs.W, bs.D) / 3, d = goal.p.clone().sub(goal.t).multiplyScalar(f);
+    goal.t.add(new THREE.Vector3((bs.W - 3) / 2, 0, (bs.D - 3) / 2)); goal.p.copy(goal.t).add(d);
+    // stay inside the hall: whatever is cut off sideways is won back by rising
+    const px = THREE.MathUtils.clamp(goal.p.x, -14.6, 14.6), pz = THREE.MathUtils.clamp(goal.p.z, -7, 13.3);
+    const lost = Math.hypot(goal.p.x - px, goal.p.z - pz); goal.p.x = px; goal.p.z = pz; goal.p.y = Math.min(14, goal.p.y + lost * 0.8);
+  }
+  O.maxDistance = Math.max(11.5, (bs ? Math.max(bs.W, bs.D) : 3) * 1.6 + 4);
   barEl.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v == i));
+}
+
+// the key light's shadow area follows the booth size (3 × 3 keeps the original framing)
+function fitShadow() {
+  const b = globalThis.boothSize || {W: 3, D: 3}, cx = (b.W - 3) / 2, cz = (b.D - 3) / 2, r = Math.max(3.2, Math.max(b.W, b.D) / 2 + 0.7);
+  key.target.position.set(cx, 0, cz); key.target.updateMatrixWorld();
+  key.position.set(2.1 + cx, 5.4, 2.65 + cz);
+  Object.assign(key.shadow.camera, {left: -r, right: r, top: r * 0.94, bottom: -r * 0.94, far: 12 + r});
+  key.shadow.camera.updateProjectionMatrix();
+  R.shadowMap.needsUpdate = true;
 }
 
 function setWalk(on) {
@@ -1971,17 +2085,23 @@ async function shareLink() {
 }
 document.getElementById('shareB').onclick = shareLink;
 document.getElementById('shareE').onclick = shareLink;
-document.getElementById('shotB').onclick = () => {
+// the current view as a PNG blob, editor guides hidden (📷 บันทึกภาพ and ✨ ภาพสมจริง AI)
+function grabView() {
   const g = editor?.guides, was = g?.visible;
   if (g) g.visible = false;
   if (editor?.active) R.render(S, editor.camera);
   else { composer.render(); if (dimRoot.children.length) { R.autoClear = false; R.clearDepth(); R.render(dimScene, C); R.autoClear = true; } }
-  cv.toBlob(b => {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'PIXELS-booth-' + layout.id + '.png'; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('บันทึกภาพแล้ว');
-  }, 'image/png');
+  const p = new Promise(ok => cv.toBlob(ok, 'image/png'));   // toBlob copies the drawing buffer right away
   if (g) g.visible = was;
+  return p;
+}
+document.getElementById('shotB').onclick = async () => {
+  const b = await grabView();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'PIXELS-booth-' + layout.id + '.png'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('บันทึกภาพแล้ว');
 };
+const aiRender = setupAIRender({grab: grabView, name: () => 'PIXELS-booth-' + layout.id, toast});
+document.getElementById('aiB').onclick = document.getElementById('aiE').onclick = () => aiRender.open();
 const stylePanel = document.getElementById('stylePanel');
 document.getElementById('styleBtn').onclick = () => { stylePanel.hidden = !stylePanel.hidden; document.getElementById('library').hidden = true; studio?.render(); };
 document.getElementById('catalog').addEventListener('click', () => { stylePanel.hidden = true; });
@@ -2081,6 +2201,8 @@ function loop(t) {
   if (THUMB.queue.length) processThumbs();
   const dt = Math.min(clock.getDelta(), 0.05);
   if(editor?.active) {
+    editor.tick();
+    ANIM.forEach(f => f(t));   // turning cameras keep sweeping while you arrange the booth
     if (editor.spatial) {
       if (O.enabled) O.update();
       updateCeiling();

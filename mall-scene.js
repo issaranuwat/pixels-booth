@@ -1,5 +1,5 @@
 // The shopping mall around the booth, after photos of the real places: a white ceiling with a dark open oval over the
-// pop-up area, pale polished terrazzo, a ring of broken-marble mosaic round a grey carpet, round concrete columns and lit shops.
+// pop-up area, pale polished terrazzo, a ring of broken-marble mosaic round a grey carpet, round concrete columns and the lit shops of a technology floor.
 // Cheap on purpose: no lights of its own, shop interiors are one painted picture, everything repeated is instanced.
 import * as THREE from 'three';
 
@@ -49,16 +49,17 @@ const mosaic = () => picture(1024, 1024, (g, w) => {
 const carpet = () => picture(256, 256, (g, w) => { const r = random(5), d = g.createImageData(w, w); for (let i = 0; i < d.data.length; i += 4) { const v = 128 + r() * 34; d.data.set([v, v + 1, v + 3, 255], i); } g.putImageData(d, 0, 0); }, 1.6);
 
 // ---- shops ----
+// the technology floor: plain words for what each shop sells, never a real brand
 const SHOPS = [
-  {name: 'FASHION', wall: ['#fbf7f1', '#eadfd2'], goods: ['#e9d7cf', '#c9d3dc', '#d8c1a7', '#8e9aa6', '#f4efe8', '#b7a596'], kind: 'rack'},
-  {name: 'HOME & LIVING', wall: ['#f3eadc', '#e0cfb6'], goods: ['#c8b08e', '#8a9a83', '#e9e2d5', '#b98c6a', '#dcd3c2'], kind: 'shelf'},
-  {name: 'BEAUTY', wall: ['#fdf3f1', '#f0d9d4'], goods: ['#e9b8b0', '#f7e3de', '#c98f8a', '#ffffff', '#d9b98f'], kind: 'shelf'},
-  {name: 'CAFE', wall: ['#e7d8c3', '#c5a785'], goods: ['#7a5a42', '#e9dcc8', '#a57d58', '#54655a'], kind: 'cafe'},
-  {name: 'SPORT', wall: ['#f4f6f8', '#d8dee4'], goods: ['#e2725b', '#46525e', '#8fb2c7', '#f2f2f0', '#d9a441'], kind: 'rack'},
-  {name: 'BOOKS', wall: ['#efe7da', '#d9c9b0'], goods: ['#a35d4b', '#5f7c86', '#d8b56a', '#7f8f6d', '#e6ddcc', '#6a5a68'], kind: 'shelf'},
-  {name: 'KIDS', wall: ['#eef4f8', '#d3e1ec'], goods: ['#f0c8c0', '#bcd6e6', '#f4e3ae', '#cfe0c5', '#ffffff'], kind: 'rack'},
-  {name: 'OPTIC', wall: ['#ffffff', '#e5e8ea'], goods: ['#53606b', '#b9c4cb', '#c8a883', '#eef1f3'], kind: 'shelf'},
-  {name: 'BAKERY', wall: ['#f8ecd8', '#e6cba2'], goods: ['#b97f46', '#e8c791', '#8a5a34', '#f7efe0'], kind: 'cafe'}];
+  {name: 'MOBILE', wall: ['#fbfaf8', '#e8e4de'], goods: ['#23262b', '#e9e6e0', '#5d7fae', '#c9a58b', '#8fa39a'], kind: 'phone', ink: ['#3f74d8', '#cfe2ff', '#e2697b', '#ffe3cf']},
+  {name: 'COMPUTER', wall: ['#eef2f7', '#d3dbe5'], goods: ['#2b2f36', '#aeb6c0', '#eef1f4', '#5a7fb0', '#c4cad2'], kind: 'pc', ink: ['#2b6cff', '#9be0ff', '#5b3fd1', '#e6c9ff']},
+  {name: 'ACCESSORIES', wall: ['#fdf6ee', '#eddcc8'], goods: ['#e79a7c', '#8ecae6', '#ffffff', '#f1cf7a', '#9fbf9a', '#3b4550'], kind: 'shelf'},
+  {name: 'SERVICE CENTER', wall: ['#f3f5f7', '#d5dce3'], goods: ['#5f7891', '#e8ecef', '#9fb2c2', '#2f3a45'], kind: 'service', ink: ['#17406b', '#6fb3e6']},
+  {name: 'GAMING', wall: ['#322c42', '#1c1828'], goods: ['#b14f86', '#4fb8a2', '#6d5bc0', '#e9e6f2', '#2e2a3c'], kind: 'pc', ink: ['#ff3d8b', '#2a1040', '#38f2c8', '#10252a']},
+  {name: 'CAMERA', wall: ['#f1ece4', '#d8cdbd'], goods: ['#2d2c2b', '#6b6660', '#e8e2d8', '#a78b6c', '#454a4f'], kind: 'shelf'},
+  {name: 'AUDIO', wall: ['#f6ece2', '#dcc4aa'], goods: ['#2e2a27', '#c98f5f', '#efe7dc', '#6b7a80', '#8d5d3e'], kind: 'shelf'},
+  {name: 'TV & HOME', wall: ['#f0f3f4', '#d2dadd'], goods: ['#e9edef', '#8fa3ad', '#394249', '#c8b79f'], kind: 'screens', ink: ['#0f5e78', '#8fe0d0', '#c8553d', '#ffd9a0']},
+  {name: 'NETWORK', wall: ['#eef6f3', '#cfe2da'], goods: ['#2f8f73', '#ffffff', '#33403c', '#a9cfc0', '#e5ebe8'], kind: 'service', ink: ['#0d5b47', '#7fd8bb']}];
 const CW = 682, CH = 340;
 function paintShop(g, x0, y0, shop, r) {
   const w = CW, h = CH, px = v => x0 + v * w, py = v => y0 + v * h, pick = () => shop.goods[Math.floor(r() * shop.goods.length)], box = (x, y, a, b, c) => { g.fillStyle = c; g.fillRect(px(x), py(y), a * w, b * h); };
@@ -67,12 +68,16 @@ function paintShop(g, x0, y0, shop, r) {
   box(0, 0, 1, 0.09, '#3c3835'); for (let k = 0; k < 13; k++) { g.fillStyle = '#fffaf0'; g.beginPath(); g.ellipse(px(0.04 + k * 0.077), py(0.075), 7, 3.5, 0, 0, 7); g.fill(); const q = g.createLinearGradient(0, py(0.08), 0, py(0.5)); q.addColorStop(0, '#fff6e24d'); q.addColorStop(1, '#fff6e200'); g.fillStyle = q; g.beginPath(); g.moveTo(px(0.035 + k * 0.077), py(0.08)); g.lineTo(px(0.045 + k * 0.077), py(0.08)); g.lineTo(px(0.085 + k * 0.077), py(0.5)); g.lineTo(px(k * 0.077 - 0.005), py(0.5)); g.fill(); }
   box(0, 0.86, 1, 0.14, '#cdc6bb');
   const shelf = (x, a, rows) => { box(x, 0.2, a, 0.64, '#ffffff9e'); for (let n = 0; n < rows; n++) { const y = 0.2 + 0.64 * (n + 1) / rows, room = 0.64 / rows; box(x, y - 0.012, a, 0.012, '#a08b72'); box(x, y - room + 0.004, a, 0.012, '#fffdf6'); for (let u = x + 0.006; u < x + a - 0.012;) { const b = 0.008 + r() * 0.016, t = room * (0.35 + r() * 0.42); box(u, y - 0.012 - t, b, t, pick()); u += b + 0.004; } } };
-  const rack = (x, a, y) => { box(x, y, a, 0.008, '#6d6a66'); box(x, y, 0.004, 0.86 - y, '#6d6a66'); box(x + a, y, 0.004, 0.86 - y, '#6d6a66'); for (let u = x + 0.01; u < x + a - 0.012; u += 0.0135) { const t = 0.19 + r() * 0.1; g.fillStyle = pick(); g.beginPath(); g.moveTo(px(u + 0.004), py(y + 0.01)); g.lineTo(px(u + 0.011), py(y + 0.01)); g.lineTo(px(u + 0.016), py(y + t)); g.lineTo(px(u), py(y + t)); g.fill(); } };
-  const dummy = x => { const c = pick(); g.fillStyle = '#f6f3ee'; g.beginPath(); g.ellipse(px(x), py(0.36), 7, 11, 0, 0, 7); g.fill(); box(x - 0.008, 0.62, 0.006, 0.24, '#f0ece5'); box(x + 0.004, 0.62, 0.006, 0.24, '#f0ece5'); g.fillStyle = c; g.beginPath(); g.moveTo(px(x - 0.017), py(0.41)); g.lineTo(px(x + 0.017), py(0.41)); g.lineTo(px(x + 0.022), py(0.67)); g.lineTo(px(x - 0.022), py(0.67)); g.fill(); };
   const table = (x, a) => { box(x, 0.7, a, 0.022, '#faf7f1'); box(x + 0.008, 0.72, a - 0.016, 0.17, '#e2d9cb'); for (let u = x + 0.01; u < x + a - 0.02; u += 0.026) box(u, 0.7 - 0.03 - r() * 0.05, 0.02, 0.08, pick()); };
-  if (shop.kind === 'rack') { shelf(0.03, 0.2, 4); rack(0.27, 0.19, 0.46); rack(0.52, 0.17, 0.46); shelf(0.76, 0.21, 4); dummy(0.25); dummy(0.485); dummy(0.72); table(0.34, 0.14); }
-  else if (shop.kind === 'shelf') { shelf(0.02, 0.22, 5); shelf(0.27, 0.22, 5); shelf(0.52, 0.22, 5); shelf(0.77, 0.21, 5); table(0.14, 0.16); table(0.62, 0.18); }
-  else { box(0.05, 0.16, 0.9, 0.2, '#4a3c33'); for (let k = 0; k < 5; k++) { box(0.08 + k * 0.175, 0.19, 0.13, 0.13, '#5d4c40'); for (let n = 0; n < 3; n++) box(0.09 + k * 0.175, 0.215 + n * 0.035, 0.05 + r() * 0.055, 0.009, '#f3e6d3'); } shelf(0.64, 0.3, 4); box(0.06, 0.6, 0.54, 0.27, '#f3eadd'); box(0.06, 0.585, 0.54, 0.022, '#8d6b4c'); for (let k = 0; k < 9; k++) box(0.09 + k * 0.055, 0.535, 0.036, 0.05, pick()); for (const u of [0.15, 0.32, 0.5]) { box(u, 0.09, 0.003, 0.3, '#2f2a26'); g.fillStyle = '#ffe9bf'; g.beginPath(); g.ellipse(px(u), py(0.41), 13, 11, 0, 0, 7); g.fill(); } }
+  // a lit screen or poster in the shop's own colours
+  const lit = (x, y, a, b, k = 0) => { box(x - 0.003, y - 0.008, a + 0.006, b + 0.016, '#15181c'); const [c, d] = [shop.ink[k * 2 % shop.ink.length], shop.ink[(k * 2 + 1) % shop.ink.length]], q = g.createLinearGradient(px(x), py(y), px(x + a), py(y + b)); q.addColorStop(0, c); q.addColorStop(1, d); g.fillStyle = q; g.fillRect(px(x), py(y), a * w, b * h); g.save(); g.beginPath(); g.rect(px(x), py(y), a * w, b * h); g.clip(); g.fillStyle = '#ffffff38'; g.beginPath(); g.ellipse(px(x + a * (0.3 + r() * 0.5)), py(y + b), a * w * 0.5, b * h * 0.45, r(), 0, 7); g.fill(); g.restore(); };
+  const phones = (x, a) => { box(x, 0.7, a, 0.022, '#fbf9f5'); box(x + 0.012, 0.722, a - 0.024, 0.16, '#d9c3a4'); for (let u = x + 0.012; u < x + a - 0.014; u += 0.022) box(u, 0.655, 0.009, 0.046, pick()); };
+  const laptops = (x, a) => { box(x, 0.7, a, 0.022, '#fbf9f5'); box(x + 0.012, 0.722, 0.008, 0.16, '#8a9099'); box(x + a - 0.02, 0.722, 0.008, 0.16, '#8a9099'); let k = 0; for (let u = x + 0.01; u < x + a - 0.034; u += 0.046) lit(u, 0.628, 0.032, 0.05, k++); };
+  if (shop.kind === 'phone') { for (let k = 0; k < 4; k++) { lit(0.05 + k * 0.24, 0.17, 0.17, 0.4, k); box(0.105 + k * 0.24, 0.23, 0.06, 0.28, '#111417'); box(0.109 + k * 0.24, 0.24, 0.052, 0.26, '#ffffffc0'); } phones(0.05, 0.27); phones(0.365, 0.27); phones(0.68, 0.27); }
+  else if (shop.kind === 'pc') { shelf(0.02, 0.16, 5); shelf(0.82, 0.16, 5); for (let j = 0; j < 2; j++) for (let k = 0; k < 5; k++) lit(0.21 + k * 0.12, 0.2 + j * 0.19, 0.1, 0.14, k + j); laptops(0.2, 0.28); laptops(0.53, 0.28); }
+  else if (shop.kind === 'screens') { for (let k = 0; k < 3; k++) lit(0.04 + k * 0.245, 0.18, 0.225, 0.27, k); for (let k = 0; k < 4; k++) lit(0.04 + k * 0.183, 0.5, 0.165, 0.17, k + 1); shelf(0.79, 0.19, 5); table(0.12, 0.2); table(0.45, 0.2); }
+  else if (shop.kind === 'service') { box(0.05, 0.15, 0.9, 0.15, shop.ink[0]); for (let k = 0; k < 4; k++) { box(0.1 + k * 0.22, 0.185, 0.12, 0.08, '#ffffffd8'); box(0.115 + k * 0.22, 0.21, 0.05, 0.03, shop.ink[0]); } shelf(0.7, 0.26, 4); box(0.05, 0.6, 0.6, 0.27, '#f7f8f9'); box(0.05, 0.585, 0.6, 0.022, shop.ink[1]); for (let k = 0; k < 4; k++) { lit(0.09 + k * 0.145, 0.51, 0.045, 0.065); box(0.15 + k * 0.145, 0.62, 0.004, 0.23, '#cfd6dc'); } }
+  else { shelf(0.02, 0.22, 5); shelf(0.27, 0.22, 5); shelf(0.52, 0.22, 5); shelf(0.77, 0.21, 5); table(0.14, 0.16); table(0.62, 0.18); }
   g.restore();
 }
 const interiors = () => picture(2048, 1024, g => { const r = random(77); SHOPS.forEach((s, k) => paintShop(g, 1 + (k % 3) * CW, 1 + Math.floor(k / 3) * CH, s, r)); });
@@ -97,7 +102,7 @@ export function buildMall() {
   // the sign font may arrive after the page has started: paint the signs again then
   document.fonts?.load('600 76px "Space Grotesk"').then(() => { const t = signs(); signMat.map.image = t.image; signMat.map.needsUpdate = true; }).catch(() => {});
   const pane = glow(0xdfe6e6, {transparent: true, opacity: 0.06, depthWrite: false});
-  const r = random(41), WHITE = 0xe9e4dc, SIGN = [0x2f3336, 0x6d5a49, 0xb7a8a0, 0x3d352f, 0x9d4a3c, 0x4b5a52, 0x6f8799, 0x24282b, 0x7a4f2d];
+  const r = random(41), WHITE = 0xe9e4dc, SIGN = [0x2f3336, 0x2c4a74, 0xa8693f, 0x4a5a68, 0x3a2f55, 0x4b463f, 0x7a4f2d, 0x24464f, 0x2c5c4d];
   function row(name, ox, oz, turn, length, first) {   // stands at (ox, oz), faces its own +z
     const g = group(name), boxes = [], lamps = [], glass = [], P = [], U = [], SP = [], SU = [], c = Math.cos(turn), s = Math.sin(turn);
     const at = (u, y, q) => [ox + u * c + q * s, y, oz - u * s + q * c], put = (list, u, y, q, w, h, d, color) => list.push([...at(u, y, q), w, h, d, turn, color]);

@@ -219,7 +219,7 @@ export function createEditor({scene, canvas, perspective, controls,walker, place
     const name=definition.name+(copy?' · '+id.split('_').at(-1):'');
     const w=dims?.[1]||Math.max(.045,size.x), d=dims?.[2]||Math.max(.045,size.z), h=baseHeight[type]!==undefined?baseHeight[type]-base[3]:size.y;
     const feet=[]; for(const p of parts) p.object.traverse(o=>{if(o.isMesh&&o.userData.base) feet.push(o);});
-    return {...definition,id,type,copy,name,parts,base,pose:base.slice(),parent:copy?'':definition.parent,w,d,h,w0:w,d0:d,h0:h,rw:real?.[0]||dims?.[1]||size.x,rd:real?.[2]||dims?.[2]||size.z,rh:real?.[1]||h,sunk:box.isEmpty()?0:box.min.y-loose.min.y,materialOf:o=>orig.get(o)||o.material,sx:1,sy:1,sz:1,feet,wall:false};
+    return {...definition,id,type,copy,name,parts,base,pose:base.slice(),parent:copy?'':definition.parent,w,d,h,w0:w,d0:d,h0:h,rw:real?.[0]||dims?.[1]||size.x,rd:real?.[2]||dims?.[2]||size.z,rh:real?.[1]||h,sunk:box.isEmpty()?0:box.min.y-loose.min.y,materialOf:o=>orig.get(o)||o.material,removed:!copy&&!!definition.off,sx:1,sy:1,sz:1,feet,wall:false};
   }
   const ex=new THREE.Vector3(1,0,0), ey=new THREE.Vector3(0,1,0), ez=new THREE.Vector3(0,0,1), tmpE=new THREE.Vector3();
   const qa=new THREE.Quaternion(), qb=new THREE.Quaternion(), qt=new THREE.Quaternion(), eu=new THREE.Euler();
@@ -349,7 +349,7 @@ export function createEditor({scene, canvas, perspective, controls,walker, place
         }
       } catch {saved=false;}
     }
-    const mine=memory.get(key()); build(mine?.length?mine:records(layout.id));   // nothing saved = as designed (H–K are lists of pieces)
+    const mine=memory.get(key()); build(mine?.length?mine:records(layout.id));   // nothing saved = as designed (H and on are lists of pieces)
     if(!physics.known) physics.record();
     button.disabled=false;
   }
@@ -2312,7 +2312,7 @@ export function createEditor({scene, canvas, perspective, controls,walker, place
     })) return [];
     return all.filter(r=>{
       const i=find(r.id);
-      return r.id.startsWith('copy_')||r.removed||r.tint||r.sx||r.sy||r.sz||r.gid||r.locked||r.hidden||r.rx||r.rz||r.wall||r.follow!==undefined||r.parent!==(templates.get(r.type)?.parent||'')||i.base.some((v,k)=>Math.abs(v-r.pose[k])>1e-4);
+      return r.id.startsWith('copy_')||!!r.removed!==!!i.off||r.tint||r.sx||r.sy||r.sz||r.gid||r.locked||r.hidden||r.rx||r.rz||r.wall||r.follow!==undefined||r.parent!==(templates.get(r.type)?.parent||'')||i.base.some((v,k)=>Math.abs(v-r.pose[k])>1e-4);
     }).map(r=>({...r,pose:r.pose.map(v=>Math.round(v*1e4)/1e4)}));
   }
   function importState(id,records){

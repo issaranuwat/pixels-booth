@@ -3,8 +3,8 @@
 import * as THREE from 'three';
 
 // 'x' length, 'z' depth, 'y' height, 'p' keeps its proportions, '' real product: comes in one size
-const ROUND = /^cat_(barTable|sideTable|roundOak|marbleRound|coffeeStone|sideCylinder|pouf|woodStool|plinthRound|rugRound|rugCream|rugTeal|floorSticker|floorDecal|columnRound|haloRing|camPlinth|domeCase|bladeSign|giantCam)$/;
-const FIXED = /^cat_(tvEasel|speaker|waterDispenser|monitor24|monitorWall|router4g|edc|signTotem|tabletStand|phoneStand|fireExt|person|sanitizer|powerTower|kiosk|camPanel|demoPole|nightBox|tickerBar|bell|cardHolder|specStand|trackSpot|queuePosts)$/;
+const ROUND = /^cat_(barTable|sideTable|roundOak|marbleRound|coffeeStone|sideCylinder|pouf|woodStool|plinthRound|rugRound|rugCream|rugTeal|floorSticker|floorDecal|columnRound|haloRing|camPlinth|domeCase|bladeSign|giantCam|crownRing)$/;
+const FIXED = /^cat_(tvEasel|speaker|waterDispenser|monitor24|monitorWall|router4g|edc|signTotem|tabletStand|phoneStand|fireExt|person|sanitizer|powerTower|kiosk|camPanel|demoPole|nightBox|tickerBar|bell|cardHolder|specStand|trackSpot|queuePosts|videoWall4|arcWall|townTable|quadTower)$/;
 const BUILT_IN = {cart: 'x', portal: 'xz', arch: 'x', header: 'p', front: 'p', large: 'p', logoF: 'p', text0: 'p', text1: 'p', gSpot: 'p', plant: 'p', palm1: 'p', palm2: 'p', bin: 'p',
   badge0: 'p', badge1: 'p', badge2: 'p', curve: 'xz', back: 'x', side: 'z'};
 const FREE = {'ผนังและกั้นห้อง': 'xyz', 'ไม้ระแนง': 'xy', 'โต๊ะ': 'xyz', 'ชั้นวางและโชว์': 'xyz', 'หลังคาและเพดาน': 'xyz', 'พรม': 'xz', 'เก้าอี้และโซฟา': 'p', 'ต้นไม้': 'p', 'ไฟส่องสว่าง': 'p',
@@ -12,7 +12,8 @@ const FREE = {'ผนังและกั้นห้อง': 'xyz', 'ไม้
 const OWN = {wallCurve: 'y', slatCurve: 'y', curtain: 'xy', plinthTrio: 'xyz', plinthSet: 'p', plinthRound: 'xyz', columnRound: 'xyz', sofa2: 'x', sofa3: 'x', sofaLeather: 'x', bench: 'xyz', benchPad: 'xz', bamboo: 'xz', grassBox: 'xz',
   greenWall: 'xy', ledLine: 'x', ledLineTeal: 'x', ledPole: 'y', cableCover: 'x', floorDecal: 'xz', rollup: 'xy', aFrame: 'xy', haloRing: 'xz', headerFascia: 'xy', hangingPlant: 'p', slatTotem: 'xy', mirrorRound: 'p', clock: 'p', qrPanel: 'p',
   lightboxLogo: 'p', slatCeiling: 'xz', woodBeams: 'xz', barrelRoof: 'xyz', archGate: 'xy', curvedCounter: 'xyz', wallShelf: 'xz', floorSticker: 'xz', leadBox: 'xyz', partition: 'xy', slatHorizontal: 'xy',
-  lensWall: 'p', gableHouse: 'xy', ribWave: 'xy', nicheWall: 'xy', portalNest: 'xyz', ringCanopy: 'xz', flutedCounter: 'x', appBar: 'x', camPlinth: 'xyz', domeCase: 'p', bladeSign: 'p', giantCam: 'p', segLight: 'p', edgeLight: 'x'};
+  lensWall: 'p', gableHouse: 'xy', ribWave: 'xy', nicheWall: 'xy', portalNest: 'xyz', ringCanopy: 'xz', flutedCounter: 'x', appBar: 'x', camPlinth: 'xyz', domeCase: 'p', bladeSign: 'p', giantCam: 'p', segLight: 'p', edgeLight: 'x',
+  archAlcove: 'xy', infinityGate: 'xy', cubeFrame: 'xz', crownRing: 'xz', solarCanopy: 'xz', barCanopy: 'x', techBar: 'x', controlDesk: 'x', giantPhone: 'p'};
 export const isRound = type => ROUND.test(type);
 export function stretchFor(t) {
   if (BUILT_IN[t.id] !== undefined) return BUILT_IN[t.id];

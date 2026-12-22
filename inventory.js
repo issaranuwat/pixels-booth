@@ -6,6 +6,8 @@ import {EMPTY} from './presets.js';
 // Old names stay valid, so saved work opens as before. Cameras are recognised by their model (libraryType).
 const ONE={stool2:'stool1',palm2:'palm1',screen:'liveTV',standScreen:'liveTV',tvC:'liveTV',tvD1:'liveTV',tvD2:'liveTV',video0:'liveTV',video1:'liveTV',skuptz:'skuptzwall'};
 for(let i=1;i<9;i++) Object.assign(ONE,{['shelf'+i]:'shelf0',['leaflet'+i]:'leaflet0',['fStand'+i]:'fStand0'});
+// In the plan of their design but put away unless a saved work shows them: the big palms hid the booth from the aisle (Issara, 2026-12-22).
+const SPARE=new Set(['palm1','palm2']);
 export const CARD={stool1:'เก้าอี้พนักงาน',palm1:'ต้นปาล์ม',liveTV:'ทีวี 55 นิ้ว',shelf0:'ชั้นวางกล้องติดผนัง',leaflet0:'โบรชัวร์ A4',fStand0:'แท่นไฟอะคริลิก'};
 export function libraryType(list){   // piece id → id of the card that stands for it
   const model=new Map(), to=new Map(), shapes=(t,f)=>t.parts.forEach(p=>p.traverse(o=>{if(o.isMesh)f(o.geometry.uuid);}));
@@ -26,7 +28,7 @@ export function inventory(layout, place, assets) {
   function add(id,name,group,objects,plans='',parent='',top=false) {
     const parts=[...new Set([objects].flat().filter(Boolean))];
     if (!parts.length) return;
-    list.set(id,{id,name,group,parts,inPlan:plans.includes(layout.id),parent,top});
+    list.set(id,{id,name,group,parts,inPlan:plans.includes(layout.id),parent,top,off:SPARE.has(id)});
   }
   const all='ABCDEFG';
   add('cart','เคาน์เตอร์ล้อเลื่อน',floor,[...cartParts,counterWash],'AB','',true);

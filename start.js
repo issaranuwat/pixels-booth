@@ -2,6 +2,7 @@
 import {$, el, icon, notice} from './ui.js';
 import {FLOORS, SHAPES, SIZES, SIZE_LIMIT, parseSize} from './studio.js';
 import {RANGE} from './presets.js';
+import {badge, byScore, BASE} from './rank.js';
 import {open, create, blank, fromLayout, last, edited, renderWorks, layoutLabel, when, state, importFile} from './projects.js';
 
 const entered = () => { try { return !!sessionStorage.getItem('pixels.entered'); } catch { return false; } };
@@ -10,7 +11,7 @@ const today = () => new Date().toLocaleDateString('th-TH', {day: 'numeric', mont
 
 export function setupStart({layouts, current}) {
   const root = $('#start'), body = root.querySelector('.body'), back = root.querySelector('#startBack'), close = root.querySelector('#startClose');
-  let view = 'home';
+  let view = 'home', best = false;
   function hide() { root.hidden = true; enter(); document.body.classList.remove('starting'); }
   function show(v = 'home') { root.hidden = false; document.body.classList.add('starting'); page(v); root.scrollTop = 0; }
   function page(v) { view = v; back.hidden = v === 'home'; root.querySelector('.sub').textContent = {home: 'ออกแบบบูธขนาดจริงในห้าง เดินดูได้รอบทิศ', make: 'เริ่มจากพื้นที่ว่าง', open: 'เลือกแบบหรืองานที่จะเปิด'}[v]; body.replaceChildren(...{home, make, open: gallery}[v]()); }
@@ -49,9 +50,11 @@ export function setupStart({layouts, current}) {
 
   function gallery() {
     const works = el('div', {class: 'works'}); renderWorks(works);
+    const all = layouts.filter(l => l.id !== 'X'), pick = on => { best = on; page('open'); root.querySelector(`[data-sort="${on ? 'score' : 'name'}"]`).focus(); };
     return [
-      el('div', {class: 'cards'}, layouts.filter(l => l.id !== 'X').map(l => el('div', {class: 'card'},
-        el('button', {class: 'pic', 'data-open': l.id, onclick() { hide(); open('', l.id); }}, el('img', {src: `assets/layouts/${l.key}.jpg`, alt: '', loading: 'lazy', width: '640', height: '400'}), el('i', {text: l.id}), edited(l.id) ? el('em', {text: 'แก้ไว้แล้ว'}) : null, el('b', {text: l.name})),
+      el('div', {class: 'chips sort', role: 'group', 'aria-label': 'เรียงลำดับแบบ'}, el('button', {type: 'button', 'data-sort': 'name', 'aria-pressed': String(!best), text: 'เรียง ' + RANGE, onclick: () => pick(false)}), el('button', {type: 'button', 'data-sort': 'score', 'aria-pressed': String(best), text: 'ดึงดูดมาก → น้อย', onclick: () => pick(true)})),
+      el('div', {class: 'cards'}, (best ? byScore(all) : all).map(l => el('div', {class: 'card'},
+        el('button', {class: 'pic', 'data-open': l.id, onclick() { hide(); open('', l.id); }}, el('img', {src: `assets/layouts/${l.key}.jpg`, alt: '', loading: 'lazy', width: '640', height: '400'}), el('i', {text: l.id}), BASE[l.id] != null ? badge(BASE[l.id]) : null, edited(l.id) ? el('em', {text: 'แก้ไว้แล้ว'}) : null, el('b', {text: l.name})),
         el('button', {class: 'link', 'data-new': l.id, title: 'เริ่มงานใหม่จากแบบตั้งต้น โดยไม่แตะแบบ ' + l.id + ' ที่แก้ไว้', onclick() { create(fromLayout(l.name.slice(0, 60) + ' ' + today(), l.id), true); }}, 'ทำเป็นงานใหม่')))),
       el('h3', {text: 'งานของฉันในเครื่องนี้'}), works,
       el('label', {class: 'link file'}, 'นำเข้าไฟล์ JSON', el('input', {type: 'file', accept: '.json,application/json', onchange: e => importFile(e.target)}))

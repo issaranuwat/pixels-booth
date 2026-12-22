@@ -1,10 +1,11 @@
-// Show pieces for the ready-made 3 × 3 m booths H–K, also in the library (tag "ชิ้นเด่นชุดใหม่"). Everything here can be made by an
+// Show pieces for the ready-made 3 × 3 m booths H–K (L–T: showcase.js), also in the library (tag "ชิ้นเด่นชุดใหม่"). Everything here can be made by an
 // ordinary booth workshop: CNC-cut plywood, plastwood, aluminium section, LED strip behind a diffuser, fabric light boxes, acrylic.
 // Real size in metres, origin on the footprint centre at platform level, front = +Z (wall pieces: back on z = 0).
 // Tops stay at or below 2,360 above the platform (2,400 from the mall floor). Closed bases hide cables only: no storage cabinets.
 import * as THREE from 'three';
 import {art, drawLogo, rr, text} from './essentials.js';
 import {brandTeal} from './logo.js';
+import {buildShowcase} from './showcase.js';
 
 export const SIGN = 'ชิ้นเด่นชุดใหม่';
 const TEAL = '#00b5b8', INK = '#1f2328', tags = [SIGN];
@@ -13,7 +14,8 @@ let ticker = null, tickerSeen = null;
 // the running LED sign moves one lamp at a time, like the real thing
 export function tickSignature(t) { if (ticker && tickerSeen?.()) ticker.offset.x = Math.floor(t * 0.015) % 320 / 320; }
 
-export function buildSignature({item, M, mesh, box, cyl, drum, rod, screenMat, PH, products = {}}) {
+// shared drawing helpers for the show pieces here and in showcase.js
+function kit({M, mesh}) {
   const pm = o => new THREE.MeshPhysicalMaterial(o), print = t => pm({map: t, roughness: 0.55, envMapIntensity: 0.4});
   const lit = (t, k = 1.1) => { const m = new THREE.MeshBasicMaterial({map: t, toneMapped: false}); m.color.setScalar(k); return m; };
   const plane = (w, h, mat, x, y, z, g, ry = 0) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); p.position.set(x, y, z); p.rotation.y = ry; p.castShadow = false; p.receiveShadow = true; g.add(p); return p; };
@@ -25,9 +27,14 @@ export function buildSignature({item, M, mesh, box, cyl, drum, rod, screenMat, P
   const loop = (w, h, r, t) => { const s = round(new THREE.Shape(), w, h, r); s.holes.push(round(new THREE.Path(), w - t, h - t, Math.max(0.01, r - t))); return s; };
   const logoTex = dark => art(948, 154, (g, w, h) => drawLogo(g, 0, 0, w, dark));
   const logoMat = dark => new THREE.MeshStandardMaterial({map: logoTex(dark), transparent: true, alphaTest: 0.4, roughness: 0.5});
-  const logoDark = logoMat(false), logoWhite = new THREE.MeshBasicMaterial({map: logoTex(true), transparent: true, alphaTest: 0.35, toneMapped: false});
+  const logoDark = logoMat(false), logoWhite = new THREE.MeshBasicMaterial({map: logoTex(true), transparent: true, alphaTest: 0.35, toneMapped: false}); logoDark.name = logoWhite.name = 'PIXELS logo';
   const logo = (w, mat, x, y, z, g) => plane(w, w * 308 / 1896, mat, x, y, z, g);
-  const teal = brandTeal(), warm = M.warm || M.led, TAU = Math.PI * 2;
+  const teal = brandTeal(), warm = M.warm || M.led;
+  return {pm, print, lit, plane, quiet, upright, flat, ring, round, loop, logoDark, logoWhite, logo, teal, warm};
+}
+
+export function buildSignature({item, M, mesh, box, cyl, drum, rod, screenMat, PH, products = {}}) {
+  const K = kit({M, mesh}), {pm, print, lit, plane, quiet, upright, flat, ring, round, loop, logoDark, logoWhite, logo, teal, warm} = K, TAU = Math.PI * 2;
 
   // ======== walls and structures ========
   item('lensWall', 'ผนังเลนส์กล้องยักษ์ + จอกลาง', WALL, g => {
@@ -180,5 +187,6 @@ export function buildSignature({item, M, mesh, box, cyl, drum, rod, screenMat, P
   item('tickerBar', 'ป้ายไฟวิ่ง LED 1,600', WALLS, g => {
     box(1.62, 0.22, 0.05, M.black, 0, 0, 0.025, g, 0.006); const f = quiet(plane(1.6, 0.2, lit(run, 1.05), 0, 0, 0.0515, g)); f.name = 'Ticker face';
   }, {tags, y: PH + 2.1, detail: 'จอ LED ดอตแมทริกซ์ข้อความวิ่ง แก้ข้อความได้จากมือถือ (ข้อความตัวอย่างเป็นข้อความทั่วไป) • 1,620 × 220'});
+  buildShowcase({item, M, mesh, box, cyl, drum, screenMat, tags, ...K});
 }
 export const watchTicker = f => { tickerSeen = f; };

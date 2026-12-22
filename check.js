@@ -154,7 +154,7 @@ function walkways(shapes, B) {
   // staff stools are pushed aside by whoever walks there, so they do not count as an obstacle
   const solid = shapes.filter(s => !/^stool/.test(s.item.type)).flatMap(s => s.solids.filter(u => u.y0 < 1.2 && u.y1 > FLOOR + 0.06).map(u => ({u, item: s.item})));
   // hollow outlines (an arch, a frame) are taken triangle by triangle: people walk through them
-  const boxes = solid.flatMap(({u}) => boxy(u) || u.tri.length > 6000 ? [u] : slices(u));
+  const boxes = solid.flatMap(({u}) => boxy(u) || u.tri.length > 90000 ? [u] : slices(u));
   const dist = (x, z, b) => { const p = (x - b.x) * b.c - (z - b.z) * b.s, q = (x - b.x) * b.s + (z - b.z) * b.c; return Math.hypot(Math.max(0, Math.abs(p) - b.hx), Math.max(0, Math.abs(q) - b.hz)); };
   const D = new Float32Array(nx * nz);
   for (let j = 0; j < nz; j++) for (let k = 0; k < nx; k++) { let d = 1; const x = x0 + k * step, z = z0 + j * step; for (const b of boxes) { if (Math.abs(b.x - x) - b.hx - b.hz > d || Math.abs(b.z - z) - b.hx - b.hz > d) continue; d = Math.min(d, dist(x, z, b)); if (d <= 0) break; } D[j * nx + k] = d; }

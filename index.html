@@ -40,8 +40,8 @@ html,body{margin:0;height:100%;background:#11100e;color:var(--ink);font:14px/1.5
 
 #plan{position:fixed;left:16px;top:58px;width:min(330px,calc(100vw - 32px));max-height:calc(100vh - 150px);overflow:auto;padding:12px 14px 12px;border-radius:14px;background:var(--glass);border:1px solid var(--border);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:3;font-size:13px;line-height:1.45}
 #plan[hidden]{display:none}
-#plan .tabs{display:flex;gap:4px;margin-bottom:10px}
-#plan .tabs button{flex:1;min-height:38px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--ink);font:600 15px/1 "Space Grotesk",sans-serif;cursor:pointer}
+#plan .tabs{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:10px}
+#plan .tabs button{min-height:34px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--ink);font:600 15px/1 "Space Grotesk",sans-serif;cursor:pointer}
 #plan .tabs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 #plan .tabs button:focus-visible{outline:2px solid #8aa4ff;outline-offset:2px}
 #plan h2{margin:0 0 2px;font:600 16px/1.3 "IBM Plex Sans Thai",sans-serif}
@@ -248,7 +248,7 @@ html,body{margin:0;height:100%;background:#11100e;color:var(--ink);font:14px/1.5
 <button id="menuV" data-ic="menu" aria-haspopup="dialog">เมนูงาน</button>
 </div>
 <div id="toast" role="status"></div>
-<div id="coach" hidden><b>วิธีใช้</b> · ลากเพื่อหมุน · ถ่างนิ้วหรือเลื่อนล้อเมาส์เพื่อซูม<br>กด <b>แบบบูธ A–K</b> เพื่อดูแบบอื่น · กด <b>✥ จัดบูธเอง</b> เพื่อลองวางเฟอร์นิเจอร์ เปลี่ยนสีพื้นและผนัง<br><button id="coachOk">เข้าใจแล้ว</button></div>
+<div id="coach" hidden><b>วิธีใช้</b> · ลากเพื่อหมุน · ถ่างนิ้วหรือเลื่อนล้อเมาส์เพื่อซูม<br>กด <b>แบบบูธ</b> เพื่อดูแบบอื่น · กด <b>✥ จัดบูธเอง</b> เพื่อลองวางเฟอร์นิเจอร์ เปลี่ยนสีพื้นและผนัง<br><button id="coachOk">เข้าใจแล้ว</button></div>
 <div id="editHead"><select id="editPlan" aria-label="เลือกแปลน"></select><button id="catalog">＋ เพิ่มของ</button><select id="viewSel" aria-label="มุมมอง" title="มุมมอง"><option value="3d">3D อิสระ</option><option value="plan">มุมบน (แปลน)</option><option value="front">ด้านหน้า</option><option value="back">ด้านหลัง</option><option value="left">ด้านซ้าย</option><option value="right">ด้านขวา</option><option value="iso">ไอโซเมตริก</option></select><button id="fitAll" title="ดูทั้งบูธ (Home) · F = ซูมชิ้นที่เลือก">⌂</button><span id="gizmoSeg" role="group" aria-label="ตัวจับ"><button data-gz="translate" title="ตัวจับย้าย (1)">✥</button><button data-gz="rotate" title="ตัวจับหมุน (2)">⟳</button><button data-gz="scale" title="ตัวจับยืด (3)">⤢</button></span><button id="projection" hidden>มุมบน</button><button id="orbit" aria-pressed="false" title="หมุนมุมกล้องอย่างเดียว (คลิกแล้วไม่เลือกของ)">⟲ มุมกล้อง</button><button id="styleBtn">🎨 พื้น · ผนัง</button><button id="menuE" data-ic="menu" aria-haspopup="dialog">เมนูงาน</button><button id="done">เสร็จ</button></div>
 <aside id="stylePanel" hidden aria-label="ปรับพื้นและผนัง">
 <header><strong>ปรับพื้นและผนัง</strong><button id="stClose">ปิด</button></header>
@@ -332,6 +332,13 @@ button,select,input,textarea{font-family:"IBM Plex Sans Thai",system-ui,sans-ser
 #plan .facts{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#0b4a4c80;color:#d5f7f3;font-size:12.5px}
 #plan .more{border:0;background:none;color:#7fe6e4;font:600 13px "IBM Plex Sans Thai",sans-serif;padding:8px 0;cursor:pointer;display:none;align-items:center;gap:4px}
 #plan .edited{color:#ffd7a3}
+#plan .score{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;margin:6px 0 8px;padding:5px 10px 5px 6px;border:1px solid var(--line);border-radius:10px;background:#ffffff0d;color:#fff;cursor:pointer;font:500 13px/1.3 "IBM Plex Sans Thai",sans-serif;text-align:left}#plan .score:hover{background:#ffffff1c}#plan .score .ic{margin-left:auto;transform:rotate(-90deg)}
+.pts{display:inline-block;flex:none;padding:0 9px;border-radius:9px;font:600 13px/30px "IBM Plex Sans Thai",sans-serif;color:#fff;background:#5a6670;white-space:nowrap}.pts.gA{background:#00807f}.pts.gB{background:#2d6b52}.pts.gC{background:#7a5a17}.pts.gD{background:#8a3f34}
+#start .pic .pts{position:absolute;top:9px;left:45px}#start .sort{margin-bottom:14px}
+#scoreDlg .big{display:flex;align-items:center;gap:16px;margin-bottom:12px}#scoreDlg .big strong{font:600 46px/1 "Space Grotesk",sans-serif;min-width:92px;text-align:center;padding:16px 10px;border-radius:14px;background:#5a6670}#scoreDlg .gA strong{background:#00807f}#scoreDlg .gB strong{background:#2d6b52}#scoreDlg .gC strong{background:#7a5a17}#scoreDlg .gD strong{background:#8a3f34}#scoreDlg .big b{display:block;font-size:19px}#scoreDlg .big span{color:#c4d8d8;font-size:14px;line-height:1.5}
+#scoreDlg .mt{display:block;height:7px;border-radius:9px;background:#ffffff1f;overflow:hidden}#scoreDlg .mt>span{display:block;height:100%;border-radius:9px;background:#9aa7ad}#scoreDlg .mt.gA>span{background:#19c4c2}#scoreDlg .mt.gB>span{background:#6fc79b}#scoreDlg .mt.gC>span{background:#e0ae4a}#scoreDlg .mt.gD>span{background:#e58273}
+#scoreDlg .one{display:grid;grid-template-columns:1fr auto;gap:5px 12px;padding:11px 0;border-top:1px solid var(--line)}#scoreDlg .one em{font:600 14px/1.5 "Space Grotesk",sans-serif}#scoreDlg .one>.mt,#scoreDlg .one p{grid-column:1/-1}#scoreDlg .one p{margin:0;font-size:14px;line-height:1.5;color:#d7e4e4}#scoreDlg .one .tip{color:#ffd7a3}#scoreDlg .one .tip::before{content:'เพิ่มคะแนน: '}#scoreDlg .one button{justify-self:start}
+#scoreDlg .rank{display:grid;grid-template-columns:26px minmax(0,1fr) 88px 30px;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 8px;border:0;border-radius:10px;background:none;color:#fff;text-align:left;cursor:pointer;font:500 14px/1.35 "IBM Plex Sans Thai",sans-serif}#scoreDlg .rank:hover{background:#ffffff14}#scoreDlg .rank.now{background:#008a8c55}#scoreDlg .rank i{font-style:normal;color:#9fb9bb;text-align:right}#scoreDlg .rank b{font-weight:500}#scoreDlg .rank em{font:600 15px/1 "Space Grotesk",sans-serif;text-align:right}
 #layers.on{top:68px!important;right:16px;width:min(330px,calc(100vw - 32px))!important;max-height:calc(100dvh - 160px - var(--bar))!important;background:var(--panel)!important;z-index:4;padding:12px!important}
 #layers .facts{font-size:13px;color:#d5f7f3;background:#0b4a4c80;border-radius:10px;padding:8px 10px;margin:0 44px 6px 0}
 #layers{position:fixed;overflow:auto;border-radius:14px;color:#eef1f8;display:none;font:14px/1.4 "IBM Plex Sans Thai",sans-serif;border:1px solid var(--line);box-shadow:0 8px 28px #0005}#layers.on{display:block}#layers .row{display:flex;gap:4px}#layers .row button{display:flex;align-items:center;gap:9px;flex:1;min-width:0;text-align:left;min-height:40px;padding:6px 8px;border:0;border-radius:9px;background:none;color:inherit;font-size:14px;cursor:pointer}#layers .row button:hover{background:#ffffff14}#layers .row button[aria-pressed=false]:not(.rul){opacity:.55}#layers .row .rul{flex:none;width:44px;justify-content:center;color:#9fb9b5}#layers .row .rul[aria-pressed=true]{background:#007e80;color:#fff}#layers .all{width:100%;min-height:42px;border:0;border-radius:10px;background:var(--soft);color:#fff;font-size:14px;cursor:pointer;margin:0 0 6px}#layers h3{margin:10px 8px 2px;color:#7fe0da;font-weight:600;font-size:13px}#layers .none{color:var(--muted);padding:4px 8px}
@@ -449,7 +456,7 @@ kbd{font:600 11px/1 "Space Grotesk";padding:3px 5px;border-radius:5px;background
  .corner{top:46px;right:8px;gap:6px}.corner button{font-size:13px;padding:8px 11px;min-height:42px}
  #bar{left:50%;right:auto;transform:translateX(-50%);max-width:calc(100vw - 12px)}
  #plan{left:8px;right:8px;width:auto;top:auto;bottom:calc(var(--bar) + 62px + var(--safe));max-height:min(46dvh,420px)}
- #plan .more{display:inline-flex}#plan.mini :is(.facts,.edited,p,h3,ul){display:none}#plan h2{font-size:14.5px;margin:0}
+ #plan .tabs{display:flex;overflow-x:auto;scrollbar-width:none;margin-right:38px;padding:2px}#plan .tabs button{flex:0 0 42px;min-height:42px}#plan .more{display:inline-flex}#plan.mini :is(.facts,.edited,p,h3,ul){display:none}#plan h2{font-size:14.5px;margin:0}
  #layers.on{left:8px;right:8px;width:auto!important;top:auto!important;bottom:calc(var(--bar) + 62px + var(--safe))!important;max-height:min(46dvh,420px)!important}
  #library,#stylePanel{left:8px!important;right:8px!important;width:auto!important;top:auto!important;bottom:calc(var(--bar) + var(--safe));max-height:min(62dvh,560px)!important}
  #inspector{left:8px;right:8px;width:auto;top:auto;bottom:calc(var(--bar) + 64px + var(--safe));max-height:min(44dvh,400px)}
@@ -481,17 +488,18 @@ kbd{font:600 11px/1 "Space Grotesk";padding:3px 5px;border-radius:5px;background
 <button id="backup" hidden>บันทึกในเครื่องไม่ได้ · ดาวน์โหลดสำรอง (JSON)</button>
 <dialog class="px menu" id="actions" aria-label="เมนูงาน"><header><h2>เมนูงาน</h2><button class="x" aria-label="ปิด"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="body">
 <h3>งาน</h3><button id="projectB" data-ic="folder">งานของฉัน</button><button id="shareB" data-ic="link">แชร์ลิงก์</button>
-<h3>ตรวจและทำเอกสาร</h3><button id="checkWork" data-ic="check">ตรวจแบบ</button><button id="measure" data-ic="ruler">วัดระยะ 2 จุด</button><button id="boqB" data-ic="money">BOQ · ปริมาณและราคา</button><button id="exportView" class="exportPlan" disabled data-ic="file">ส่งออกแปลน PDF</button>
+<h3>ตรวจและทำเอกสาร</h3><button id="checkWork" data-ic="check">ตรวจแบบ</button><button id="scoreV" data-ic="star">คะแนนดึงดูด</button><button id="measure" data-ic="ruler">วัดระยะ 2 จุด</button><button id="boqB" data-ic="money">BOQ · ปริมาณและราคา</button><button id="exportView" class="exportPlan" disabled data-ic="file">ส่งออกแปลน PDF</button>
 <h3>ภาพ</h3><button id="envE" data-ic="eye">ซ่อนฉากห้าง</button><button id="show" data-ic="play">นำเสนอเต็มจอ</button><button id="shotB" data-ic="camera">บันทึกภาพ PNG</button><button id="aiB" data-ic="wand">เตรียมภาพสำหรับ AI</button></div></dialog>
 <dialog class="px" id="projects" aria-label="งานของฉัน"><header><h2>งานของฉัน</h2><button class="x" aria-label="ปิด"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="body">
 <label class="field"><span>ชื่องานที่เปิดอยู่</span><input type="text" id="projectName" maxlength="100"></label><p class="muted" id="savedAt"></p>
 <div class="grid"><button id="newProject" class="main">สร้างหรือเปิดแบบ</button><button id="copyProject">บันทึกเป็นสำเนา</button><button id="jsonOut">ส่งออก JSON</button><label class="btn file">นำเข้า JSON<input id="jsonIn" type="file" accept=".json,application/json"></label></div>
-<h3>งานที่บันทึกในเครื่องนี้</h3><button id="homeWork" class="ghost" hidden>กลับไปแบบ A–K ในเครื่องนี้</button><div id="recent"></div><p class="muted">งานเก็บในเบราว์เซอร์ของเครื่องนี้ ล้างข้อมูลเว็บแล้วจะหาย ส่งออก JSON ไว้เป็นสำรองหรือย้ายไปเครื่องอื่นได้</p></div></dialog>
+<h3>งานที่บันทึกในเครื่องนี้</h3><button id="homeWork" class="ghost" hidden>กลับไปแบบสำเร็จในเครื่องนี้</button><div id="recent"></div><p class="muted">งานเก็บในเบราว์เซอร์ของเครื่องนี้ ล้างข้อมูลเว็บแล้วจะหาย ส่งออก JSON ไว้เป็นสำรองหรือย้ายไปเครื่องอื่นได้</p></div></dialog>
 <dialog class="px" id="manual" aria-label="เตรียมภาพสำหรับ AI"><header><h2>เตรียมภาพสำหรับ AI</h2><button class="x" aria-label="ปิด"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="body">
 <p class="muted">ดาวน์โหลดภาพมุมที่เห็นอยู่ คัดลอกคำสั่ง แล้วนำไปแนบใน AI ที่ใช้เอง หน้านี้ไม่ส่งข้อมูลออกไปไหน</p>
 <label class="field"><span>คำสั่ง (แก้ได้)</span><textarea rows="6" id="promptText">ปรับภาพบูธ PIXELS ให้เหมือนภาพถ่ายในห้าง ใช้แสงนุ่มและวัสดุสมจริง คงมุมกล้อง ขนาด สัดส่วน รายละเอียดสินค้า ข้อความและโลโก้เดิมทุกจุด</textarea></label><p class="muted" id="copyNote" hidden role="status"></p></div>
 <footer><button id="saveView">1. ดาวน์โหลดภาพ</button><button id="copyPrompt">2. คัดลอกคำสั่ง</button><a class="btn main" target="_blank" rel="noopener noreferrer" href="https://gemini.google.com/">3. เปิด Gemini ↗</a></footer></dialog>
 <dialog class="px" id="audit" aria-label="ตรวจแบบ"><header><h2>ตรวจแบบ</h2><button class="x" aria-label="ปิด"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="body"></div></dialog>
+<dialog class="px" id="scoreDlg" aria-label="คะแนนดึงดูด"><header><h2>คะแนนดึงดูด</h2><button class="x" aria-label="ปิด"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="body"></div></dialog>
 <dialog class="px wide" id="boq" aria-label="BOQ"><header><h2>BOQ · ปริมาณและราคา</h2><button class="x" aria-label="ปิด"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="body"></div><footer><span class="total"></span><button id="csv">ดาวน์โหลด CSV</button><button id="pdfBOQ" class="main">ทำ PDF</button></footer></dialog>
 <dialog class="px" id="exportDlg" aria-label="สรุปก่อนส่งออก"><header><h2>สรุปก่อนส่งออก PDF</h2><button class="x" aria-label="ปิด"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="body"></div><footer><button id="exportCheck">ดูจุดตรวจทั้งหมด</button><button id="makePDF" class="main">สร้าง PDF A3</button></footer></dialog>
 <script>
@@ -509,6 +517,8 @@ import {setupStart} from './start.js';
 import {createDims,hasRuler} from './dims.js';
 import {booth,platformParts,levels,title,fmt} from './sizes.js';
 import {start} from './desk.js';
+import {setupRank, badge} from './rank.js';
+import {grade} from './score.js';
 
 import {setupExport} from './sheets.js';
 import {createEditor} from './editor.js';
@@ -526,6 +536,7 @@ import {CopyShader} from 'three/addons/shaders/CopyShader.js';
 import {buildMall,HALL,terrazzo} from './mall-scene.js';
 import {createWalker,EYE} from './walker.js';
 import {createCrowd} from './crowd.js';
+import {createNeighbors} from './neighbors.js';
 import {PRESETS,EMPTY,RANGE} from './presets.js';
 import {tickSignature,watchTicker} from './signature.js';
 import {buildFurniture} from './furniture.js';
@@ -609,8 +620,9 @@ function tileTexture(name) {
 
 const oakTex = tileTexture('oak_wood.jpg');
 const stoneTex = terrazzo(64);
+let roomForBooth;
 const mall = buildMall();
-globalThis.fitMall = b => { mall.userData.fitBooth?.(b); R.shadowMap.needsUpdate = true; };
+globalThis.fitMall = b => { mall.userData.fitBooth?.(b); R.shadowMap.needsUpdate = true; roomForBooth?.(); };
 S.add(mall);
 // ceiling, walls and columns of the hall step out of the way of the camera
 function updateCeiling(cam = C) {
@@ -1368,7 +1380,7 @@ function afterBoothLoad(root) {
   const lw = 1.20, s = lw / 1915, depth = 0.02;
   const bigLogo = new THREE.Group(); bigLogo.position.set(-lw / 2, 0.52 + (327 * s) / 2, 0.851); verB.add(bigLogo);
   const letterMat = new THREE.MeshPhysicalMaterial({color: 0x141518, roughness: 0.45, metalness: 0.1, clearcoat: 0.3, side: THREE.DoubleSide});
-  const dotMat = brandTeal();
+  const dotMat = brandTeal(); letterMat.name = dotMat.name = 'PIXELS logo';
   const svgL = logoLoader;
   [['assets/pixels-logo-letters.svg', letterMat], ['assets/pixels-logo-dot.svg', dotMat]].forEach(([url, mat]) => {
     svgL.load(url, data => {
@@ -1437,6 +1449,8 @@ function afterBoothLoad(root) {
   });
   globalThis.boothEditor = editor;   // for the smoke test / debugging
   const pdf = setupExport();
+  rank = setupRank({editor, renderer: R, layouts: LAYOUTS, current: () => layout.id, open: goTo, refresh: () => renderPlan(), busy: () => editor.active || walker.on || document.hidden || document.body.classList.contains('starting'),
+    changed: () => layout.id === 'X' || !!editor.exportState().length || !studio.isDefault(layout.id)});
   start({editor,studio,dims,O,cv,setWalk,toast,frame:()=>setView(0),zoomTo,redraw:()=>{forceDraw=true;},
     makePDF: r => pdf.open({...r,layout,scene:S,renderer:R,hide:[mall,mirror,floor,editor.guides]})});
   dims.wire(S, () => { forceDraw = true; });
@@ -1491,7 +1505,7 @@ function buildOldCounter() {
   // PIXELS logo (Plastwood, painted) from the CI vectors, 800 wide, centred on the panel
   const lw = 0.80, s = lw / 1915, lg = new THREE.Group(); lg.position.set(x0 + pw / 2 - lw / 2, H - TT - ph / 2 + (327 * s) / 2, fz + st + 0.008); g.add(lg);
   const letterMat = new THREE.MeshPhysicalMaterial({color: 0x3a3c41, roughness: 0.5, metalness: 0.05, clearcoat: 0.2, side: THREE.DoubleSide});
-  const dotMat = brandTeal();
+  const dotMat = brandTeal(); letterMat.name = dotMat.name = 'PIXELS logo';
   const svgL = logoLoader;
   [['assets/pixels-logo-letters.svg', letterMat], ['assets/pixels-logo-dot.svg', dotMat]].forEach(([url, mat]) => svgL.load(url, data => {
     data.paths.forEach(p => logoShapes(p).forEach(sh => {
@@ -1524,26 +1538,26 @@ const LAYOUTS = [
    reuse: ['ทีวี 55" 1 เครื่อง'], fresh: ['เคาน์เตอร์ล้อเลื่อน 2,040 + โลโก้นูน 1,200', 'ขาตั้งทีวีล้อเลื่อน', 'เสากล้องเดโม่ + ตู้ฐาน'],
    place: {stool1: [-0.22, -0.58, 0.1], stool2: [0.38, -0.62, -0.2], plant: [1.22, -0.30], brochure: [-1.12, 1.08, 0.35], bin: [0.62, -1.0], tv: [-0.86, -0.92, 0.38]}},
   {id: 'C', key: 'c', name: 'ผนัง LIVE DEMO · ใช้ของเดิม', sub: 'ยกช่อง LIVE DEMO จากบูธ 6×3 มาทั้งชุด: ทีวีกลาง กล้องข้างละ 3 ตัว ตู้ใต้ทีวี ระแนง Peace of Mind',
-   reuse: ['เคาน์เตอร์ BL-02 + โลโก้', 'ตู้ BL-01 1 ตัว (ใช้เป็นฐานใต้ทีวี)', 'ทีวี 55" 1 เครื่อง', 'กล้องติดผนัง 6 ตัว', 'โลโก้ไดคัท 2,100 ไฟออกหลัง', 'ระแนงไม้ 500 + Peace of Mind (ตัดเหลือสูง 2,360)', 'ต้นปาล์ม 1 กระถาง', 'พื้นลามิเนตลายไม้'],
+   reuse: ['เคาน์เตอร์ BL-02 + โลโก้', 'ตู้ BL-01 1 ตัว (ใช้เป็นฐานใต้ทีวี)', 'ทีวี 55" 1 เครื่อง', 'กล้องติดผนัง 6 ตัว', 'โลโก้ไดคัท 2,100 ไฟออกหลัง', 'ระแนงไม้ 500 + Peace of Mind (ตัดเหลือสูง 2,360)', 'พื้นลามิเนตลายไม้'],
    fresh: ['ผนังตัว L สูง 2.4 ม. (ผนังเดิมสูง 2.7 ม. เกินกำหนด)'], ctr: [0, 0.595],
    place: {oldCtr: [0, 0.595], stool1: [-0.30, 0.02, 0.1], stool2: [0.36, 0.0, -0.2], brochure: [-1.12, 1.08, 0.35], bin: [0.78, -0.66], bl01: [-0.21, -1.095], palm1: [1.17, 1.12]}},
   {id: 'D', key: 'd', name: 'สองจอ SMART HOME + LIVE DEMO', sub: 'เคาน์เตอร์ชิดหน้าซ้าย ลูกค้าเดินเข้าไปดูผนังได้ · ทีวี 2 จอ ตู้ BL-01 วางกล้องให้จับลองได้',
-   reuse: ['เคาน์เตอร์ BL-02 + โลโก้', 'ตู้ BL-01 1 ตัว (วางกล้องโชว์)', 'ทีวี 55" 2 เครื่อง', 'ตัวอักษร SMART HOME / LIVE DEMO', 'กล้องโชว์ 4 ตัว', 'ต้นปาล์ม 1 กระถาง', 'พื้นลามิเนตลายไม้'],
+   reuse: ['เคาน์เตอร์ BL-02 + โลโก้', 'ตู้ BL-01 1 ตัว (วางกล้องโชว์)', 'ทีวี 55" 2 เครื่อง', 'ตัวอักษร SMART HOME / LIVE DEMO', 'กล้องโชว์ 4 ตัว', 'พื้นลามิเนตลายไม้'],
    fresh: ['ผนังตัว L สูง 2.4 ม.', 'โลโก้ไดคัท 1,500 บนผนัง'], ctr: [-0.60, 1.025],
    place: {oldCtr: [-0.60, 1.025], stool1: [-0.82, 0.48, 0.1], stool2: [-0.22, 0.46, -0.2], brochure: [-1.14, -0.12, -Math.PI / 2], bin: [-1.18, 0.62], bl01: [0.04, -1.095], palm1: [1.18, 1.16]}},
-  {id: 'E', key: 'e', name: 'เปิดโล่ง · ใช้ของเดิม (ประหยัดสุด)', sub: 'ไม่ต้องสร้างผนัง · ทีวีบนขาตั้ง ระแนงไม้ตั้งพื้นติดกล้องเดโม่ ปาล์ม 2 กระถาง',
-   reuse: ['เคาน์เตอร์ BL-02 + โลโก้', 'ทีวี 55" 1 เครื่อง', 'ระแนงไม้ 500 + Peace of Mind (ทำเป็นเสาตั้งพื้น)', 'กล้องเดโม่ 1 ตัว', 'ต้นปาล์ม 2 กระถาง', 'พื้นลามิเนตลายไม้'],
+  {id: 'E', key: 'e', name: 'เปิดโล่ง · ใช้ของเดิม (ประหยัดสุด)', sub: 'ไม่ต้องสร้างผนัง · ทีวีบนขาตั้ง ระแนงไม้ตั้งพื้นติดกล้องเดโม่ ด้านหน้าโล่ง',
+   reuse: ['เคาน์เตอร์ BL-02 + โลโก้', 'ทีวี 55" 1 เครื่อง', 'ระแนงไม้ 500 + Peace of Mind (ทำเป็นเสาตั้งพื้น)', 'กล้องเดโม่ 1 ตัว', 'พื้นลามิเนตลายไม้'],
    fresh: ['ขาตั้งทีวีล้อเลื่อน', 'ฐานเสาระแนง 560×360'], ctr: [0, 0.595],
    place: {oldCtr: [0, 0.595], stool1: [-0.30, 0.02, 0.1], stool2: [0.36, 0.0, -0.2], brochure: [-1.12, 1.08, 0.35], bin: [0.22, -1.12], tv: [-0.86, -0.92, 0.38], palm1: [1.18, 1.12], palm2: [-1.17, 0.22], totem: [1.06, -1.06, -0.55]}},
   {id: 'F', key: 'f', name: 'Flagship · แกลเลอรีกราไฟต์ (อลังการ)', sub: 'สไตล์แฟลกชิปสโตร์ระดับโลก · ผนังกราไฟต์ด้าน โลโก้ 2.1 ม. ไฟออกหลัง วิดีโอวอลล์ 2 จอ กรอบไฟเทอร์ควอยซ์ ซุ้มเฟรมไฟ LED รอบบูธ ไฟเส้นขอบพื้น',
-   reuse: ['เคาน์เตอร์ BL-02 + โลโก้', 'ตู้ BL-01 1 ตัว (ฐานโชว์กล้องใต้จอ)', 'ทีวี 55" 2 เครื่อง (ต่อเป็นวิดีโอวอลล์)', 'โลโก้ไดคัท 2,100 (พ่นสีขาวใหม่ ไฟออกหลัง)', 'ระแนงไม้ 500 + Peace of Mind', 'กล้องโชว์ 4 ตัว + กล้องเดโม่ 1 ตัว', 'ต้นปาล์ม 2 กระถาง', 'พื้นลามิเนตลายไม้'],
+   reuse: ['เคาน์เตอร์ BL-02 + โลโก้', 'ตู้ BL-01 1 ตัว (ฐานโชว์กล้องใต้จอ)', 'ทีวี 55" 2 เครื่อง (ต่อเป็นวิดีโอวอลล์)', 'โลโก้ไดคัท 2,100 (พ่นสีขาวใหม่ ไฟออกหลัง)', 'ระแนงไม้ 500 + Peace of Mind', 'กล้องโชว์ 4 ตัว + กล้องเดโม่ 1 ตัว', 'พื้นลามิเนตลายไม้'],
    fresh: ['ผนังตัว L สูง 2.4 ม. ทำสีกราไฟต์ด้าน', 'ซุ้มเฟรมอะลูมิเนียม 80×80 + ไฟ LED ใต้คาน (สูงรวม 2,400)', 'ไฟ LED เส้นสีเทอร์ควอยซ์: กรอบจอ + ขอบพื้นยก', 'ไฟ LED ซ่อนบนผนังหลัง (wall wash)', 'ระแนงต่อเพิ่มให้เต็มผนังข้าง 1,100', 'แท่นอะคริลิกใต้กล้อง 4 ชิ้น'], ctr: [0, 0.595],
    place: {oldCtr: [0, 0.595], stool1: [-0.30, 0.02, 0.1], stool2: [0.36, 0.0, -0.2], brochure: [1.16, 0.12, Math.PI / 2], bin: [0.80, -0.66], bl01: [0, -1.095], palm1: [1.12, 1.10], palm2: [-1.10, 1.08]}},
   {id: 'G', key: 'g', name: 'ซุ้มโค้ง LIVE · มีลูกเล่น', sub: 'ซุ้มโค้งมนเหมือนกรอบช่องมองกล้อง · ไฟ REC กะพริบ · กล้องยักษ์ส่ายมองทางเดิน · จุดยืนบนพื้นให้ลูกค้าเห็นตัวเองบนจอสด ๆ · ของน้อย โล่ง',
    reuse: ['เคาน์เตอร์ BL-02 + โลโก้', 'ทีวี 55" 1 เครื่อง (จอ LIVE)', 'กล้องจริง 1 ตัวเหนือจอ (ถ่ายลูกค้าขึ้นจอ)', 'พื้นลามิเนตลายไม้'],
    fresh: ['ซุ้มโค้งมน 2,760 × 2,400 ลึก 240 พ่นขาว + เส้นเทอร์ควอยซ์', 'กล้องยักษ์จำลอง (โฟม/ไฟเบอร์) + มอเตอร์ส่ายช้า ๆ', 'ไฟ REC / LIVE กะพริบ + ไฟ LED ใต้คานซุ้ม', 'กรอบไฟมุมจอแบบช่องมองกล้อง', 'ป้ายวงกลมจุดเด่น Ø320 × 3', 'สติกเกอร์พื้น "ยืนตรงนี้" Ø700', 'ผนังตัว L สูง 2.4 ม.'], ctr: [0.45, 0.60],
    place: {oldCtr: [0.45, 0.60], stool1: [0.15, 0.04, 0.1], stool2: [0.78, 0.04, -0.2], brochure: [-1.0, 0.92, 0.35], bin: [1.16, -0.42], plant: [1.15, -1.08]}},
-  // H–K: built from library pieces (presets.js)
+  // H and on: built from library pieces (presets.js)
   ...PRESETS.map(p => ({...p, place: {}})),
   // the empty booth behind "สร้างบูธเอง": only the raised floor and the walls picked in the start menu
   {id: 'X', key: 'x', name: 'ออกแบบเอง', sub: 'เริ่มจากพื้นที่ว่าง วางของจากคลังทีละชิ้น', reuse: [], fresh: [], place: {}}
@@ -1576,7 +1590,7 @@ function applyLayoutPlacement() {
     o.position.copy(o.userData.p0).sub(c0).multiplyScalar(k).add(c); o.scale.copy(o.userData.s0).multiplyScalar(k);
   });
 }
-let editor, studio;
+let editor, studio, rank;
 function refreshVis() {
   editor?.restore();
   R.shadowMap.needsUpdate = true;
@@ -1601,13 +1615,14 @@ function refreshVis() {
 let planOpen = false;
 function renderPlan() {
   const box = $('#plan'), b = booth(), items = editor?.visibleItems() || [], top = Math.max(b.h, ...items.map(i => levels(i)[1])), own = layout.id === 'X';
-  const changed = editor && !own && (editor.exportState().length || !studio.isDefault(layout.id)), li = a => el('ul', {}, a.map(t => el('li', {text: t})));
+  const changed = editor && !own && (editor.exportState().length || !studio.isDefault(layout.id)), n = rank ? rank.points() : undefined, li = a => el('ul', {}, a.map(t => el('li', {text: t})));
   box.classList.toggle('mini', !planOpen);
   box.replaceChildren(
     el('button', {class: 'panelX', 'aria-label': 'ปิด', onclick: () => togglePlan(false)}, icon('close')),
     el('div', {class: 'tabs', role: 'group', 'aria-label': 'เลือกแบบบูธ'}, LAYOUTS.filter(l => l.id !== 'X' || hasBlank()).map(l => el('button', {'data-lay': l.id, 'aria-pressed': String(l === layout), 'aria-label': l.id === 'X' ? 'ออกแบบเอง' : 'แบบ ' + l.id + ' ' + l.name, text: l.id === 'X' ? 'เอง' : l.id}))),
     el('h2', {text: own ? 'ออกแบบเอง · ' + project.name : `แบบ ${layout.id} · ${layout.name}`}),
     el('button', {class: 'more', 'aria-expanded': String(planOpen), onclick: () => { planOpen = !planOpen; renderPlan(); }}, planOpen ? 'ย่อรายละเอียด' : 'รายละเอียด', icon(planOpen ? 'up' : 'down', 15)),
+    rank && n !== undefined ? el('button', {class: 'score', id: 'scoreB', onclick: () => rank.show()}, n == null ? 'กำลังคิดคะแนนดึงดูด…' : [badge(n), el('span', {text: 'ดึงดูด: ' + grade(n)[1] + ' · ดูเหตุผลและอันดับ'})], icon('down', 15)) : '',
     el('div', {class: 'facts', text: `พื้นที่เช่า ${fmt(b.W)} × ${fmt(b.D)} · พื้นยก ${fmt(b.w)} × ${fmt(b.d)} · สูงสุด ${fmt(top)} มม.`}),
     changed ? el('p', {class: 'edited', text: 'แบบนี้ถูกปรับแล้ว รายการด้านล่างคือแบบตั้งต้น ของจริงดูใน BOQ'}) : '',
     el('p', {text: layout.sub}),
@@ -1615,7 +1630,7 @@ function renderPlan() {
     ...(layout.fresh.length ? [el('h3', {class: 'new', text: 'ต้องทำใหม่'}), li(layout.fresh)] : []));
 }
 $('#plan').addEventListener('click', e => { const b = e.target.closest('[data-lay]'); if (b) setLayout(b.dataset.lay); });
-function togglePlan(on) { if (on) toggleLayers(false); $('#plan').hidden = !on; $('#planB')?.setAttribute('aria-pressed', String(on)); }
+function togglePlan(on) { if (on) requestAnimationFrame(() => $('#plan .tabs [aria-pressed=true]')?.scrollIntoView({block: 'nearest', inline: 'center'})); if (on) toggleLayers(false); $('#plan').hidden = !on; $('#planB')?.setAttribute('aria-pressed', String(on)); }
 function toggleLayers(on) { if (on) { togglePlan(false); buildLayerPanel(); } $('#layers')?.classList.toggle('on', on); $('#layB')?.setAttribute('aria-pressed', String(on)); }
 function setLayout(id) {
   layout = LAYOUTS.find(l => l.id === id && (id !== 'X' || hasBlank())) || LAYOUTS[0];
@@ -2162,9 +2177,10 @@ function walkStart() {
   const b = globalThis.boothBounds || {minX: -1.4, maxX: 1.4, minZ: -1.4, maxZ: 1.4}, cx = (b.minX + b.maxX) / 2, cz = (b.minZ + b.maxZ) / 2, far = Math.hypot(C.position.x - cx, C.position.z - cz) > 5 + Math.max(b.maxX - cx, b.maxZ - cz) - 1.4;
   return C.position.y > 2.2 || far ? {from: new THREE.Vector3(cx + .3, EYE, b.maxZ + 1.25), face: 0, flat: true} : {from: new THREE.Vector3(C.position.x, EYE, C.position.z), flat: true};
 }
+let crowd, stalls;
 const walker = createWalker({camera: C, canvas: cv, hall: HALL,
-  solids: () => [...(editor?.barriers() || []), ...mall.userData.solids()],
-  signature: () => (editor?.barrierKey() || '') + mall.visible + JSON.stringify(globalThis.boothBounds || 0),
+  solids: () => [...(editor?.barriers() || []), ...mall.userData.solids(), ...(stalls?.solids() || [])],
+  signature: () => (editor?.barrierKey() || '') + mall.visible + (stalls?.on ? stalls.rev : 0) + JSON.stringify(globalThis.boothBounds || 0),
   allow: (e, on) => editor?.active ? editor.mayWalk(e) : !!editor && !document.querySelector('dialog[open]') && $('#start').hidden && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && (on || /Key[WASD]/.test(e.code)),
   where: () => editor?.active ? {} : walkStart(),
   sticky: () => !editor || editor.mayHide(),
@@ -2172,12 +2188,16 @@ const walker = createWalker({camera: C, canvas: cv, hall: HALL,
   onLeave(dir) { O.enabled = true; if (dir.y > -.03) { dir.y = -.03; dir.normalize(); } O.target.copy(C.position).addScaledVector(dir, 2.2); walkUI(); editor?.onWalk(); },
   onLock() { walkUI(); editor?.onWalk(); }
 });
-// visitors strolling by, only while you walk through the hall (made the first time they are needed)
-let crowd;
-function crowdUI() {
+// the other booths of the floor and visitors strolling by, only while you walk through the hall (made the first time they are needed)
+roomForBooth = () => { if (stalls?.on) crowdUI(true); };
+function crowdUI(resized = false) {
   const on = walker.on && !editor?.active && mall.visible;
+  const bounds = () => globalThis.boothBounds || {minX: -1.4, maxX: 1.4, minZ: -1.4, maxZ: 1.4};
+  if (on && !stalls) { stalls = createNeighbors({hall: HALL, posts: mall.userData.solids, mobile}); S.add(stalls.group); globalThis.boothStalls = stalls; }
+  // another size while walking (a tap on another design): the other booths move out of the way at once
+  if (stalls && (stalls.on !== on || on && resized)) { if (on && stalls.fit(bounds()) && resized && crowd?.on) crowd.show(false); stalls.show(on); reflectionDirty = forceDraw = true; }
   if (on && !crowd) {
-    crowd = createCrowd({count: mobile ? 7 : 12, bounds: () => globalThis.boothBounds || {minX: -1.4, maxX: 1.4, minZ: -1.4, maxZ: 1.4}, solids: mall.userData.solids, hall: HALL, camera: C});
+    crowd = createCrowd({count: mobile ? 7 : 12, still: mobile ? 8 : 22, stalls: stalls.boxes, standing: stalls.people, bounds, solids: mall.userData.solids, hall: HALL, camera: C});
     crowd.group.traverse(o => o.layers.set(0)); S.add(crowd.group); globalThis.boothCrowd = crowd;   // not in the floor's mirror: that picture is not redrawn while you stand still
   }
   if (crowd && crowd.on !== on) { crowd.show(on); forceDraw = true; }
@@ -2453,6 +2473,7 @@ initProjects(goTo);
 const startMenu = setupStart({layouts: LAYOUTS, current: () => layout.id});
 $('#newProject').onclick = () => { $('#projects').close(); startMenu.show(); };
 if (state.temporary) sharedReady.then(v => { if (v) $('#keepWork').disabled = false; });
+globalThis.boothRenderer = R; globalThis.boothMall = mall;
 globalThis.boothBench = (n, still = true) => { ao.enabled = hq && still; const px = new Uint8Array(4), gl = R.getContext(), t = performance.now(); for (let k = 0; k < n; k++) { C.position.x += k % 2 ? .001 : -.001; C.updateMatrixWorld(); hq ? composer.render() : R.render(S, C); } R.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (performance.now() - t) / n; };   // for the tests: ms a frame, GPU included
 globalThis.boothWalk = walker; globalThis.boothView = () => C;   // for the tests: the camera of the normal and walking view
 globalThis.boothStats = () => ({...R.info.memory, programs: R.info.programs.length});   // for the tests: graphics memory in use

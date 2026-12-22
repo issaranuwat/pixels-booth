@@ -45,7 +45,7 @@ function sectionOf(i) {
 // what the layout's own plan says about old and new pieces; everything else waits for a person to decide
 const OLD = {A: /^screen$/, B: /^standScreen$/, C: /^(oldCtr|bl01|tvC|cCam\d|header|slatC|palm\d|laminate)$/, D: /^(oldCtr|bl01|tvD\d|text\d|dCam\d|palm\d|laminate)$/, E: /^(oldCtr|standScreen|totemCam|palm\d|laminate)$/, F: /^(oldCtr|bl01|video\d|logoF|fCam\d|slatCam|palm\d|laminate)$/, G: /^(oldCtr|liveTV|liveCamera|laminate)$/};
 const NEW = {A: /^(back|side|curve|cart|stand\d|heroStand|panel|panelLight|header|shelf\d)$/, B: /^(cart|large|tv|pole)$/, C: /^(back|side|curve)$/, D: /^(back|side|curve|header)$/, E: /^tv$/, F: /^(back|side|curve|portal|videoFrame|cove|fStand\d)$/, G: /^(back|side|curve|arch|gCam|archLogo|liveMarks|badge\d|gSpot)$/};
-const planned = i => i.copy ? 'รอยืนยัน' : OLD[project.l]?.test(i.type) ? 'ใช้ซ้ำ' : NEW[project.l]?.test(i.type) ? 'ทำใหม่' : 'รอยืนยัน';
+const planned = i => i.copy ? i.tags?.includes('ชิ้นเด่นชุดใหม่') ? 'ทำใหม่' : 'รอยืนยัน' : OLD[project.l]?.test(i.type) ? 'ใช้ซ้ำ' : NEW[project.l]?.test(i.type) ? 'ทำใหม่' : 'รอยืนยัน';
 const cameraName = i => { const m = /(DOME|D2|D5|PTZ|BULLET|DV02|โดม)/i.exec(i.name); return m ? 'กล้อง ' + m[1].replace('โดม', 'DOME').toUpperCase() : i.name.replace(/ \d+$/, ''); };
 
 export function boqRows(items) {

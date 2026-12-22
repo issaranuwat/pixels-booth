@@ -23,9 +23,9 @@ function write(k,v){
 }
 function check(ok){if(!ok)throw Error('รูปแบบข้อมูลไม่ถูกต้อง')}
 function validate(p){
- check(p?.v===1&&/^[A-KX]$/.test(p.l)&&typeof p.l==='string'&&typeof p.name==='string'&&p.name.length<=100&&p.layouts?.[p.l]);
+ check(p?.v===1&&/^[A-TX]$/.test(p.l)&&typeof p.l==='string'&&typeof p.name==='string'&&p.name.length<=100&&p.layouts?.[p.l]);
  for(const [l,{e,s}] of Object.entries(p.layouts)){
-  check(/^[A-KX]$/.test(l)&&Array.isArray(e)&&e.length<=2000);
+  check(/^[A-TX]$/.test(l)&&Array.isArray(e)&&e.length<=2000);
   if(s){
    check(typeof s==='object'&&!Array.isArray(s)&&Object.keys(s).every(k=>['wall','floor','shape','h','size','r','bw','sl','fit'].includes(k)));
    check(!s.size||parseSize(s.size).join('x')===s.size);

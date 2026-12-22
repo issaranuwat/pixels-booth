@@ -1,8 +1,12 @@
 // Booth styling for "จัดบูธเอง": floor finish, wall colour, wall shape and wall height, saved per layout.
+import {EMPTY,presetOf} from './presets.js';
+import {save as persist,get as stored} from './projects.js';
 import * as THREE from 'three';
 
 const MAX_H = 2.40;   // mall rule: nothing above 2,400 mm from the mall floor
 const MIN_H = 1.80;
+export const WALL0 = {back: 2.8, side: 1.1};   // wall lengths as designed
+export const RADIUS = [0.15, 0.60];   // curved wall corner, to the middle of the wall
 
 export const FLOORS = [
   ['', 'ตามแบบ'], ['oak', 'ลามิเนตโอ๊ก'], ['walnut', 'ไม้วอลนัท'], ['white', 'อีพ็อกซี่ขาว'],
@@ -23,7 +27,7 @@ export function parseSize(id) {
   return [c(m[1], SIZE_LIMIT.w), c(m[2], SIZE_LIMIT.d)];
 }
 export const SHAPES = [
-  ['L', 'ตัว L มุมฉาก'], ['round', 'ตัว L มุมโค้ง'], ['U', 'โค้งเว้า 2 ข้าง'], ['I', 'ผนังหลังอย่างเดียว']
+  ['L', 'ตัว L มุมฉาก'], ['round', 'ตัว L มุมโค้ง'], ['U', 'โค้งเว้า 2 ข้าง'], ['I', 'ผนังหลังอย่างเดียว'], ['N', 'ไม่มีผนัง']   // the last one only in a booth built from scratch
 ];
 
 function canvasTex(size, draw, repeat) {
@@ -38,7 +42,7 @@ function speckle(g, n, colors, rmin, rmax, seed) {
 
 export function createStudio({scene, oakTex, walls, headerLogo, laminate, invalidate, onChange, onBefore}) {
   const key = id => 'pixels.style.v1.' + id;
-  const defaults = () => ({floor: '', wall: '', shape: 'L', h: MAX_H, size: '3x3'});
+  const defaults = id => ({floor: '', wall: '', shape: 'L', h: MAX_H, size: '3x3', ...presetOf(id)?.s});
   const memory = new Map();
   let layout = null, info = null;
 
@@ -73,7 +77,7 @@ export function createStudio({scene, oakTex, walls, headerLogo, laminate, invali
   let platformMat = null, edgeMat = null, pb = null;
   function sizeBooth(id) {
     const [W, D] = parseSize(id);
-    ext.clear();
+    ext.children.forEach(o=>o.geometry.dispose());ext.clear();
     if (!platformMat) {
       const p = scene.getObjectByName('Platform');
       platformMat = p?.material || new THREE.MeshStandardMaterial({color: 0xe9e7e2, roughness: 0.7});
@@ -97,6 +101,7 @@ export function createStudio({scene, oakTex, walls, headerLogo, laminate, invali
     return {W, D};
   }
 
+  const mmText = v => Math.round(v * 1000).toLocaleString('en-US');
   // ---- wall paint ----
   const wallMats = {};
   for (const [id, , color] of WALLS) if (id) wallMats[id] = id === 'oak'
@@ -105,28 +110,43 @@ export function createStudio({scene, oakTex, walls, headerLogo, laminate, invali
 
   // ---- generated (curved) walls ----
   const gen = new THREE.Group(); gen.name = 'Style walls'; scene.add(gen);
+  let len = {...WALL0}, curved = null;   // the generated wall: meshes, centre line, radius, flat stretch of the back wall
   function measure() {
     if (info) return info;
     const [back, side] = ['Back wall', 'Side wall'].map(n => walls.filter(o => o.name.replace(/_/g, ' ').startsWith(n)));
-    walls.forEach(o => { o.userData.st = {sy: o.scale.y, py: o.position.y}; });
+    const keep = o => { o.userData.st = {sy: o.scale.y, py: o.position.y, sx: o.scale.x, px: o.position.x, sz: o.scale.z, pz: o.position.z}; };
+    walls.forEach(keep);
     const bb = new THREE.Box3(), sb = new THREE.Box3();
     back.forEach(o => bb.expandByObject(o)); side.forEach(o => sb.expandByObject(o));
-    info = {back, side, bb, sb, bottom: Math.min(bb.min.y, sb.min.y), top: bb.max.y, t: bb.max.z - bb.min.z};
+    // black skirting under both walls (kept straight in the glb): replaced by a curved one with the curved wall
+    const skirt = []; scene.traverse(o => { if (o.isMesh && /^(Back|Side) wall base/.test(o.name.replace(/_/g, ' '))) skirt.push(o); });
+    skirt.forEach(keep);
+    const kb = new THREE.Box3(); skirt.forEach(o => kb.expandByObject(o));
+    info = {back, side, skirt, kb, bb, sb, bottom: Math.min(bb.min.y, sb.min.y), top: bb.max.y, t: bb.max.z - bb.min.z};
     return info;
   }
-  function centerline(shape) {
+  // wall lengths: a number, or 'full' = as long as the raised floor (then they follow the booth size)
+  const lengths = s => {
+    const [W, D] = parseSize(s.size), pick = (v, was, max) => v === 'full' ? max : Math.min(max, Math.max(0.5, v || was));
+    return {back: pick(s.bw, WALL0.back, W - 0.2), side: pick(s.sl, WALL0.side, D - 0.2)};
+  };
+  const radius = s => Math.min(RADIUS[1], Math.max(RADIUS[0], s.r || (s.shape === 'U' ? 0.55 : 0.25)));
+  function centerline(shape, R) {
     const {bb, sb, t} = info;
-    const cz = (bb.min.z + bb.max.z) / 2, cx = (sb.min.x + sb.max.x) / 2, rx = bb.max.x - t / 2, fz = sb.max.z;
+    const cz = (bb.min.z + bb.max.z) / 2, cx = (sb.min.x + sb.max.x) / 2, rx = bb.min.x + len.back - t / 2, fz = sb.min.z + len.side;
     const pts = [], arc = (ox, oz, r, a0, a1) => { for (let i = 0; i <= 14; i++) { const a = a0 + (a1 - a0) * i / 14; pts.push([ox + Math.cos(a) * r, oz + Math.sin(a) * r]); } };
-    const R = shape === 'U' ? 0.55 : 0.4;
     pts.push([cx, fz]);
     arc(cx + R, cz + R, R, Math.PI, Math.PI * 1.5);
-    if (shape === 'U') { arc(rx - R, cz + R, R, Math.PI * 1.5, Math.PI * 2); pts.push([rx, cz + R + 0.2]); }
-    else pts.push([bb.max.x, cz]);
+    if (shape === 'U') { arc(rx - R, cz + R, R, Math.PI * 1.5, Math.PI * 2); pts.push([rx, cz + Math.max(R + 0.2, 0.75)]); }
+    else pts.push([bb.min.x + len.back, cz]);
     return pts;
   }
-  function wallGeometry(pts, t, bottom, top) {
+  function wallGeometry(pts, t, bottom, top, over = 0) {
     const L = [], Rr = [];
+    if (over) {   // skirting runs a hair past both ends, like the straight one
+      const push = (a, b) => { const l = Math.hypot(a[0] - b[0], a[1] - b[1]); return [a[0] + (a[0] - b[0]) / l * over, a[1] + (a[1] - b[1]) / l * over]; };
+      pts = [push(pts[0], pts[1]), ...pts.slice(1, -1), push(pts.at(-1), pts.at(-2))];
+    }
     pts.forEach((p, i) => {
       const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
       let dx = b[0] - a[0], dz = b[1] - a[1]; const l = Math.hypot(dx, dz); dx /= l; dz /= l;
@@ -140,21 +160,32 @@ export function createStudio({scene, oakTex, walls, headerLogo, laminate, invali
 
   function load(id) {
     if (!memory.has(id)) {
-      let s = defaults();
-      try { s = {...s, ...JSON.parse(localStorage.getItem(key(id)) || '{}')}; } catch {}
+      let s = defaults(id);
+      try { s = {...s, ...stored(id,'s')}; } catch {}
       memory.set(id, s);
     }
     return memory.get(id);
   }
-  function save(id, s) { memory.set(id, s); try { localStorage.setItem(key(id), JSON.stringify(s)); } catch {} }
+  function save(id, s) { memory.set(id, s); try { persist(id,'s',s); } catch {} }
 
   // called by the page right after each layout placement (walls already shown or hidden for the layout)
   function apply(current) {
     layout = current;
     const s = load(layout.id), m = measure();
+    if (s.shape === 'N') walls.concat(m.skirt).forEach(o => { o.visible = false; });
     const wallsOn = walls.some(o => o.visible);
     const h = Math.min(MAX_H, Math.max(MIN_H, s.h || MAX_H));
     // straight walls: resize the original panels, keep their foot on the platform
+    len = lengths(s);
+    globalThis.boothWalls = wallsOn ? {...len, t: m.t, h: h - m.bottom, shape: s.shape} : null;
+    // both walls grow from the back-left corner
+    for (const o of [...walls, ...m.skirt]) {
+      const st = o.userData.st, isBack = /^Back/.test(o.name);
+      if (isBack) { o.scale.x = st.sx * len.back / WALL0.back; o.position.x = st.px + (len.back - WALL0.back) / 2; }
+      else { o.scale.z = st.sz * len.side / WALL0.side; o.position.z = st.pz + (len.side - WALL0.side) / 2; }
+      o.updateMatrixWorld(true);
+    }
+    wallMats.oak.map.repeat.set(2 * len.back / WALL0.back, 1);
     walls.forEach(o => {
       const st = o.userData.st; o.scale.y = st.sy; o.position.y = st.py; o.updateMatrixWorld(true);
       if (h < m.top - 0.001) {
@@ -166,13 +197,23 @@ export function createStudio({scene, oakTex, walls, headerLogo, laminate, invali
     });
     // header logo stays the same distance below the top edge
     headerLogo.forEach(o => { o.position.y += h - m.top; o.updateMatrixWorld(true); });
-    gen.clear();
+    gen.children.forEach(o=>o.geometry.dispose());gen.clear(); curved = null;
     if (wallsOn && (s.shape === 'round' || s.shape === 'U')) {
-      m.back.concat(m.side).forEach(o => { o.visible = false; });
-      const mat = s.wall ? wallMats[s.wall] : m.back[0].material;
-      const w = new THREE.Mesh(wallGeometry(centerline(s.shape), m.t, m.bottom, h), mat);
-      w.castShadow = w.receiveShadow = true; w.name = 'Style wall'; gen.add(w);
-    } else if (wallsOn && s.shape === 'I') m.side.forEach(o => { o.visible = false; });
+      m.back.concat(m.side, m.skirt).forEach(o => { o.visible = false; });
+      const mat = s.wall ? wallMats[s.wall] : m.back[0].material, R = radius(s), path = centerline(s.shape, R);
+      const w = new THREE.Mesh(wallGeometry(path, m.t, m.bottom, h), mat);
+      w.castShadow = w.receiveShadow = true; w.name = 'Style wall';
+      const k = new THREE.Mesh(wallGeometry(path, m.t + 0.006, m.kb.min.y, m.kb.max.y, 0.001), m.skirt[0]?.material || mat);
+      k.receiveShadow = true; k.name = 'Style wall skirting';
+      const mid = new THREE.Box3().setFromObject(w).getCenter(new THREE.Vector3());
+      for (const o of [w, k]) { o.geometry.translate(-mid.x, 0, -mid.z); o.position.set(mid.x, 0, mid.z); }
+      gen.add(w, k); gen.updateMatrixWorld(true);
+      const flat = [m.sb.min.x + m.t / 2 + R, m.bb.min.x + len.back - (s.shape === 'U' ? m.t / 2 + R : 0)];
+      let length = 0; path.forEach((p, i) => { if (i) length += Math.hypot(p[0] - path[i - 1][0], p[1] - path[i - 1][1]); });
+      curved = {shape: s.shape, parts: [w, k], path, t: m.t, r: R, flat, face: m.bb.max.z, length, h: h - m.bottom,
+        size: [len.back, Math.max(len.side, s.shape === 'U' ? Math.max(R + 0.2, 0.75) + m.t / 2 : 0), h - m.bottom]};
+    } else if (wallsOn && s.shape === 'I') m.side.concat(m.skirt.filter(o => /^Side/.test(o.name))).forEach(o => { o.visible = false; });
+    globalThis.boothCurve = curved;
     // footprint + floor finish
     const {W, D} = sizeBooth(s.size);
     // a bigger booth keeps the layout's oak laminate: the overlay carries it over the whole platform
@@ -180,7 +221,7 @@ export function createStudio({scene, oakTex, walls, headerLogo, laminate, invali
     floor.visible = !!finish;
     if (finish) { floor.material = floorMats[finish]; if (laminate) laminate.visible = false; }
     globalThis.boothWallNote = wallsOn
-      ? `ผนัง${SHAPES.find(x => x[0] === s.shape)[1]} สูง ${Math.round((h - 0.04) * 1000).toLocaleString('en-US')} + พื้นยก 40 = ${Math.round(h * 1000).toLocaleString('en-US')} มม. จากพื้นห้าง`
+      ? `ผนัง${SHAPES.find(x => x[0] === s.shape)[1]} หลังยาว ${mmText(len.back)}${s.shape === 'I' ? '' : ' ข้างยาว ' + mmText(len.side)}${curved ? ' รัศมีมุม ' + mmText(curved.r) : ''} สูง ${Math.round((h - 0.04) * 1000).toLocaleString('en-US')} + พื้นยก 40 = ${Math.round(h * 1000).toLocaleString('en-US')} มม. จากพื้นห้าง`
       : 'แปลนนี้ไม่มีผนัง • ความสูงรวมไม่เกิน 2,400 มม. จากพื้นห้าง';
     if (W > 3 || D > 3) globalThis.boothWallNote += ` • บูธขยายเป็น ${W} × ${D} ม.`;
     globalThis.boothWallFinish = s.wall ? WALLS.find(x => x[0] === s.wall)[1] : '';
@@ -203,10 +244,20 @@ export function createStudio({scene, oakTex, walls, headerLogo, laminate, invali
     const inW = panel.querySelector('#stW'), inD = panel.querySelector('#stD');
     if (document.activeElement !== inW) inW.value = W;
     if (document.activeElement !== inD) inD.value = D;
-    panel.querySelector('#stShape').innerHTML = SHAPES.map(([id, label]) => `<button data-shape="${id}" aria-pressed="${s.shape === id}">${label}</button>`).join('');
+    panel.querySelector('#stShape').innerHTML = SHAPES.filter(x => x[0] !== 'N' || EMPTY(layout.id)).map(([id, label]) => `<button data-shape="${id}" aria-pressed="${s.shape === id}">${label}</button>`).join('');
+    const hasWall = !!globalThis.boothWalls, now = lengths(s);
+    panel.querySelector('#stLen').hidden = !hasWall;
+    for (const [id, key, v, max] of [['stBW', 'bw', now.back, W - 0.2], ['stSL', 'sl', now.side, D - 0.2]]) {
+      const el = panel.querySelector('#' + id), full = panel.querySelector(`[data-full="${key}"]`);
+      el.max = Math.round(max * 1000); if (document.activeElement !== el) el.value = Math.round(v * 1000);
+      el.closest('.len').hidden = key === 'sl' && s.shape === 'I';
+      full.setAttribute('aria-pressed', Math.abs(v - max) < 0.0005);
+    }
+    const cr = panel.querySelector('#stRrow'), rr = panel.querySelector('#stR'), curvy = s.shape === 'round' || s.shape === 'U';
+    if (cr) { cr.hidden = !curvy; rr.value = Math.round(radius(s) * 1000); panel.querySelector('#stRv').textContent = rr.value + ' มม.'; }
     const r = panel.querySelector('#stH'); r.value = Math.round(s.h * 1000);
     panel.querySelector('#stHv').textContent = Math.round(s.h * 1000).toLocaleString('en-US') + ' มม.';
-    panel.querySelector('#stNote').textContent = layout && walls.some(o => o.visible) || gen.children.length ? '' : 'แบบ ' + layout.id + ' ไม่มีผนัง เลือกได้แค่พื้น (ผนังใช้กับแบบ A C D F G)';
+    panel.querySelector('#stNote').textContent = layout && walls.some(o => o.visible) || gen.children.length ? '' : EMPTY(layout.id) ? 'ตอนนี้ไม่มีผนัง เลือกทรงผนังด้านบนเพื่อเพิ่มได้' : 'แบบ ' + layout.id + ' ไม่มีผนัง เลือกได้แค่พื้น (ผนังใช้กับแบบ A C D F G)';
   }
   function change(patch) {
     const prev = {...load(layout.id)};
@@ -214,7 +265,7 @@ export function createStudio({scene, oakTex, walls, headerLogo, laminate, invali
     if (JSON.stringify(s) === JSON.stringify(prev)) return;
     onBefore?.(prev);   // lets the editor undo / redo style changes
     save(layout.id, s);
-    onChange();   // the page re-runs placement + apply()
+    onChange({size: prev.size !== s.size, wall: ['shape', 'r', 'bw', 'sl', 'size'].some(k => prev[k] !== s[k]), prev});   // the page re-runs placement + apply()
     render();
   }
   if (panel) {
@@ -222,15 +273,26 @@ export function createStudio({scene, oakTex, walls, headerLogo, laminate, invali
       const b = e.target.closest('button'); if (!b) return;
       if ('floor' in b.dataset) change({floor: b.dataset.floor});
       else if ('wall' in b.dataset) change({wall: b.dataset.wall});
-      else if ('shape' in b.dataset) change({shape: b.dataset.shape});
+      else if ('shape' in b.dataset) change({shape: b.dataset.shape, r: undefined});
       else if ('size' in b.dataset) change({size: b.dataset.size});
-      else if (b.id === 'stReset') change(defaults());
+      else if ('full' in b.dataset) change({[b.dataset.full]: b.getAttribute('aria-pressed') === 'true' ? undefined : 'full'});
+      else if (b.id === 'stReset') change(defaults(layout.id));
       else if (b.id === 'stClose') panel.hidden = true;
     });
     const r = panel.querySelector('#stH');
     r.min = MIN_H * 1000; r.max = MAX_H * 1000; r.step = 50;
     r.addEventListener('input', () => { panel.querySelector('#stHv').textContent = Number(r.value).toLocaleString('en-US') + ' มม.'; });
     r.addEventListener('change', () => change({h: Number(r.value) / 1000}));
+    for (const [id, key] of [['stBW', 'bw'], ['stSL', 'sl']]) {
+      const el = panel.querySelector('#' + id);
+      el.addEventListener('change', () => { const v = Number(el.value) / 1000; if (v > 0) change({[key]: Math.round(v * 100) / 100}); else render(); });
+    }
+    const rr = panel.querySelector('#stR');
+    if (rr) {
+      rr.min = RADIUS[0] * 1000; rr.max = RADIUS[1] * 1000; rr.step = 10;
+      rr.addEventListener('input', () => { panel.querySelector('#stRv').textContent = rr.value + ' มม.'; });
+      rr.addEventListener('change', () => change({r: Number(rr.value) / 1000}));
+    }
     // custom booth size, half-metre steps
     const sw = panel.querySelector('#stW'), sd = panel.querySelector('#stD');
     sw.min = SIZE_LIMIT.w[0]; sw.max = SIZE_LIMIT.w[1]; sd.min = SIZE_LIMIT.d[0]; sd.max = SIZE_LIMIT.d[1];
@@ -238,9 +300,10 @@ export function createStudio({scene, oakTex, walls, headerLogo, laminate, invali
     sw.addEventListener('change', custom); sd.addEventListener('change', custom);
   }
   return {
-    apply, render,
+    overlay:()=>floor.visible, curve:()=>curved, apply, render,
+    patch: (id, p) => save(id, {...load(id), ...p}),
     get: id => ({...load(id)}),
-    set: (id, s) => save(id, {...defaults(), ...s}),
-    isDefault: id => JSON.stringify({...defaults(), ...load(id)}) === JSON.stringify(defaults())
+    set: (id, s) => save(id, {...defaults(id), ...s}),
+    isDefault: id => JSON.stringify({...defaults(id), ...load(id)}) === JSON.stringify(defaults(id))
   };
 }

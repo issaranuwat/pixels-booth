@@ -1,5 +1,22 @@
 import * as THREE from 'three';
+import {stretchFor} from './resize.js';
+import {EMPTY} from './presets.js';
 
+// Pieces the designs carry under several names but that are one and the same thing: the library shows a single card for them.
+// Old names stay valid, so saved work opens as before. Cameras are recognised by their model (libraryType).
+const ONE={stool2:'stool1',palm2:'palm1',screen:'liveTV',standScreen:'liveTV',tvC:'liveTV',tvD1:'liveTV',tvD2:'liveTV',video0:'liveTV',video1:'liveTV',skuptz:'skuptzwall'};
+for(let i=1;i<9;i++) Object.assign(ONE,{['shelf'+i]:'shelf0',['leaflet'+i]:'leaflet0',['fStand'+i]:'fStand0'});
+export const CARD={stool1:'เก้าอี้พนักงาน',palm1:'ต้นปาล์ม',liveTV:'ทีวี 55 นิ้ว',shelf0:'ชั้นวางกล้องติดผนัง',leaflet0:'โบรชัวร์ A4',fStand0:'แท่นไฟอะคริลิก'};
+export function libraryType(list){   // piece id → id of the card that stands for it
+  const model=new Map(), to=new Map(), shapes=(t,f)=>t.parts.forEach(p=>p.traverse(o=>{if(o.isMesh)f(o.geometry.uuid);}));
+  for(const t of list.values()) if(t.id.startsWith('sku')) shapes(t,g=>model.set(g,t.id));
+  for(const t of list.values()){
+    let id=t.id;
+    if(!/^(sku|cat_)|^(gCam|arch|archLogo)$/.test(id)) shapes(t,g=>{if(model.has(g)) id=model.get(g);});
+    id=ONE[id]||id; to.set(t.id,list.has(id)?id:t.id);
+  }
+  return to;
+}
 export function inventory(layout, place, assets) {
   const {cartParts,smallLogo,bigLogo,ctrMoves,counterWash,logoHalo,screenGlow,verA,
     meshes,nm,screenMat,wallParts,headerLogo,products,swap}=assets;
@@ -35,10 +52,12 @@ export function inventory(layout, place, assets) {
   add('hero','กล้อง DV02',table,meshes(/^Hero camera/),all,'heroStand');
   add('tablet','แท็บเล็ตพร้อมฐาน',table,ctrMoves.at(-1).objs,all,counter);
   if(ctrMoves.length===6) add('nvr','เครื่องบันทึก NVR',table,ctrMoves[3].objs,all,counter);
-  const SKU_NAMES={macbook:'MacBook 13 นิ้ว',ptz2020:'PIXELS PTZ2020 (หมุนได้)',solar4g:'PIXELS Solar 4G (หมุนได้)'};
+  const SKU_NAMES={macbook:'MacBook 13 นิ้ว',ptz:'PIXELS PTZ (ฐานตั้งโต๊ะ)',ptzwall:'PIXELS PTZ (หมุนได้)',ptz2020:'PIXELS PTZ2020 (หมุนได้)',solar4g:'PIXELS Solar 4G (หมุนได้)'};
   for(const [key,model] of Object.entries(products)) add('sku'+key,SKU_NAMES[key]||'PIXELS '+key.toUpperCase(), key==='macbook'?table:'สินค้า',model);
-  add('back','ผนังหลัง',structure,meshes(/^Back wall/),'ACDFG');
-  add('side','ผนังข้าง',structure,meshes(/^Side wall/),'ACDFG');
+  const curve=assets.studio?.curve?.();
+  if(curve) add('curve',curve.shape==='U'?'ผนังโค้ง 2 ข้าง':'ผนังมุมโค้ง',structure,curve.parts,layout.id);
+  add('back','ผนังหลัง',structure,meshes(/^Back wall/),EMPTY(layout.id)?layout.id:'ACDFG');
+  add('side','ผนังข้าง',structure,meshes(/^Side wall/),EMPTY(layout.id)?layout.id:'ACDFG');
   add('arch','ซุ้มโค้ง',structure,place.gArch,'G');
   add('portal','เฟรมไฟ',structure,place.portal,'F');
   add('laminate','พื้นลามิเนต',structure,place.laminate,'CDEFG');
@@ -95,13 +114,14 @@ export function inventory(layout, place, assets) {
   const leaflets=place.brochure.children.slice(-9).filter((o,i)=>i%3===2);
   list.get('brochure').parts=place.brochure.children.filter(o=>!leaflets.includes(o));
   leaflets.forEach((o,i)=>add('leaflet'+i,'โบรชัวร์ '+(i+1),table,o,all,'brochure'));
-  add('platform','พื้นยกบูธ',structure,meshes(/^Platform$/),all);
+  add('platform','พื้นยกบูธ',structure,meshes(/^Platform$/),layout.id);
   // catalogue-only furniture (furniture.js): not in any layout until the user adds one
   for(const f of assets.catalog||[]){
     add(f.id,f.name,f.group,f.object,'','',f.top);
     list.get(f.id).detail=f.detail;
-    list.get(f.id).stretch=f.stretch||'';
+    list.get(f.id).remake=f.remake;
     list.get(f.id).tags=f.tags||[];
   }
+  for(const t of list.values()) t.stretch=stretchFor(t);
   return list;
 }

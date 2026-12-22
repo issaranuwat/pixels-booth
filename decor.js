@@ -185,31 +185,33 @@ export function buildMore({item, M, mesh, box, cyl, drum, rod, glow, canvasMat, 
   }, {stretch: 'x', detail: 'ม่านผ้าลินินครีม บนราวเหล็กดำตั้งพื้น • 1,300 × 2,300'});
 
   // =================== wood slats ===================
-  item('slatWall', 'ผนังระแนงไม้ 1,000', SLAT, g => {
-    box(1.0, H, 0.04, M.graphite, 0, H / 2, -0.03, g);
-    slats(g, M.oak, 1.0, H, 15, 0.04, 0.03, 0, 0.005);
-  }, {stretch: 'y', detail: 'ระแนงไม้โอ๊ก 40 × 30 บนแผ่นหลังกราไฟต์ • 1,000 × 2,360'});
-  item('slatWallWalnut', 'ผนังระแนงวอลนัท 1,000', SLAT, g => {
-    box(1.0, H, 0.04, M.black, 0, H / 2, -0.03, g);
-    slats(g, M.walnut, 1.0, H, 15, 0.04, 0.03, 0, 0.005);
-  }, {stretch: 'y', detail: 'ระแนงไม้วอลนัท 40 × 30 บนแผ่นหลังดำ • 1,000 × 2,360'});
-  item('slatOpen', 'ระแนงโปร่งตั้งพื้น 1,200', SLAT, g => {
-    slats(g, M.oak, 1.2, H - 0.04, 11, 0.04, 0.06, 0.02, 0);
-    box(1.2, 0.02, 0.06, M.graphite, 0, 0.01, 0, g); box(1.2, 0.02, 0.06, M.graphite, 0, H - 0.01, 0, g);
-    feet(g, 1.2, 0.4);
-  }, {stretch: 'y', detail: 'ระแนงไม้โอ๊ก 40 × 60 ห่าง 76 มองทะลุได้ • 1,200 × 2,360'});
-  item('slatHorizontal', 'ระแนงแนวนอน 1,000', SLAT, g => {
-    box(1.0, H, 0.03, M.white, 0, H / 2, -0.03, g);
-    slats(g, M.oak, 1.0, H - 0.1, 26, 0.045, 0.025, 0.05, 0.0, true);
-  }, {stretch: 'y', detail: 'ระแนงไม้โอ๊กแนวนอน 45 × 25 บนแผ่นหลังขาว • 1,000 × 2,360'});
+  // slat pieces are built for a size: a wider one gets more slats, not wider ones
+  const count = (w, pitch) => Math.max(2, Math.round((w - 0.04) / pitch) + 1);
+  item('slatWall', 'ผนังระแนงไม้ 1,000', SLAT, (g, w = 1.0, h = H) => {
+    box(w, h, 0.04, M.graphite, 0, h / 2, -0.03, g);
+    slats(g, M.oak, w, h, count(w, 0.0686), 0.04, 0.03, 0, 0.005);
+  }, {sized: true, stretch: 'y', detail: 'ระแนงไม้โอ๊ก 40 × 30 บนแผ่นหลังกราไฟต์ • 1,000 × 2,360'});
+  item('slatWallWalnut', 'ผนังระแนงวอลนัท 1,000', SLAT, (g, w = 1.0, h = H) => {
+    box(w, h, 0.04, M.black, 0, h / 2, -0.03, g);
+    slats(g, M.walnut, w, h, count(w, 0.0686), 0.04, 0.03, 0, 0.005);
+  }, {sized: true, stretch: 'y', detail: 'ระแนงไม้วอลนัท 40 × 30 บนแผ่นหลังดำ • 1,000 × 2,360'});
+  item('slatOpen', 'ระแนงโปร่งตั้งพื้น 1,200', SLAT, (g, w = 1.2, h = H) => {
+    slats(g, M.oak, w, h - 0.04, count(w, 0.116), 0.04, 0.06, 0.02, 0);
+    box(w, 0.02, 0.06, M.graphite, 0, 0.01, 0, g); box(w, 0.02, 0.06, M.graphite, 0, h - 0.01, 0, g);
+    feet(g, w, 0.4);
+  }, {sized: true, stretch: 'y', detail: 'ระแนงไม้โอ๊ก 40 × 60 ห่าง 76 มองทะลุได้ • 1,200 × 2,360'});
+  item('slatHorizontal', 'ระแนงแนวนอน 1,000', SLAT, (g, w = 1.0, h = H) => {
+    box(w, h, 0.03, M.white, 0, h / 2, -0.03, g);
+    slats(g, M.oak, w, h - 0.1, Math.max(2, Math.round((h - 0.145) / 0.0886) + 1), 0.045, 0.025, 0.05, 0.0, true);
+  }, {sized: true, stretch: 'y', detail: 'ระแนงไม้โอ๊กแนวนอน 45 × 25 บนแผ่นหลังขาว • 1,000 × 2,360'});
   item('slatCurve', 'ระแนงโค้ง R 900', SLAT, g => {
     for (let i = 0; i <= 14; i++) { const a = Math.PI * (0.5 + 0.5 * i / 14); box(0.04, H - 0.04, 0.05, M.oak, Math.cos(a) * 0.9, (H - 0.04) / 2 + 0.02, Math.sin(a) * 0.9 - 0.45, g, 0.003).rotation.y = -a; }
     arcSlab(0.87, 0.93, Math.PI * 0.5, Math.PI, 0.02, M.graphite, 0, g).position.z = -0.45;
   }, {stretch: 'y', detail: 'ระแนงไม้โอ๊กเรียงโค้งหนึ่งในสี่วง รัศมี 900 • สูง 2,360'});
-  item('slatPanel', 'แผงระแนงติดผนัง 600', SLAT, g => {
-    slats(g, M.oak, 0.6, 1.8, 9, 0.04, 0.025, 0, 0.0125);
-    box(0.6, 1.8, 0.012, M.black, 0, 0.9, -0.006, g);
-  }, {y: PH + 0.3, stretch: 'y', detail: 'แผงระแนงไม้โอ๊ก 600 × 1,800 ยึดผนัง'});
+  item('slatPanel', 'แผงระแนงติดผนัง 600', SLAT, (g, w = 0.6, h = 1.8) => {
+    slats(g, M.oak, w, h, count(w, 0.07), 0.04, 0.025, 0, 0.0125);
+    box(w, h, 0.012, M.black, 0, h / 2, -0.006, g);
+  }, {sized: true, y: PH + 0.3, stretch: 'y', detail: 'แผงระแนงไม้โอ๊ก 600 × 1,800 ยึดผนัง'});
   item('slatTotem', 'เสาระแนงป้าย PIXELS', SLAT, g => {
     box(0.5, 0.02, 0.4, M.graphite, 0, 0.01, 0, g, 0.005).userData.base = true;
     slats(g, M.oak, 0.46, 2.1, 8, 0.04, 0.04, 0.02, 0);

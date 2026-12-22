@@ -11,7 +11,7 @@ const FONT = '"IBM Plex Sans Thai", sans-serif';
 
 const logoImg = new Image(); logoImg.src = 'assets/pixels-logo.png';
 // the logo at (x, y) and width w; dark = white letters (teal dot kept) for dark backgrounds
-function drawLogo(g, x, y, w, dark = false) {
+export function drawLogo(g, x, y, w, dark = false) {
   if (!logoImg.naturalWidth) return;
   const h = w * logoImg.naturalHeight / logoImg.naturalWidth;
   if (!dark) { g.drawImage(logoImg, x, y, w, h); return; }
@@ -22,7 +22,7 @@ function drawLogo(g, x, y, w, dark = false) {
   g.drawImage(o, x, y);
 }
 // canvas artwork, painted again once the web fonts and the logo have loaded
-function art(w, h, paint, repeat) {
+export function art(w, h, paint, repeat) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); }
@@ -31,8 +31,8 @@ function art(w, h, paint, repeat) {
   if (!logoImg.naturalWidth) logoImg.addEventListener('load', run, {once: true});
   return t;
 }
-const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
-const text = (g, s, x, y, size, color = INK, weight = 600, align = 'left') => { g.font = `${weight} ${size}px ${FONT}`; g.fillStyle = color; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); };
+export const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+export const text = (g, s, x, y, size, color = INK, weight = 600, align = 'left') => { g.font = `${weight} ${size}px ${FONT}`; g.fillStyle = color; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); };
 
 export function buildEssentials({item, M, mesh, box, cyl, drum, rod, screenMat, PH, oakTex}) {
   const pm = o => new THREE.MeshPhysicalMaterial(o);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>บูธ PIXELS 3×3 ม. — Photorealistic Real-Time 3D</title>
+<title>PIXELS BOOTH DESIGN</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -17,6 +17,10 @@ html,body{margin:0;height:100%;background:#11100e;color:var(--ink);font:14px/1.5
 .top{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:linear-gradient(rgba(12,11,10,.78),rgba(12,11,10,0));pointer-events:none;z-index:2}
 .brand{display:flex;align-items:baseline;gap:10px}
 .brand h1{margin:0;font:600 clamp(17px,2.4vw,22px)/1.1 "Space Grotesk","IBM Plex Sans Thai",sans-serif;letter-spacing:-.01em}
+.pxlogo{height:.82em;width:4.8em;color:#fff;flex:none}
+#homeB,#load .title{display:inline-flex;align-items:center;gap:.6em}
+#homeB{all:unset;display:inline-flex;align-items:center;gap:.6em;cursor:pointer;pointer-events:auto;padding:6px 8px;margin:-6px -8px;border-radius:10px;letter-spacing:.05em}
+#homeB:hover{background:rgba(255,255,255,.08)}#homeB:focus-visible{outline:2px solid #8aa4ff}
 .badge{font-size:12px;color:var(--muted);display:none}
 @media(min-width:720px){.badge{display:block}}
 
@@ -96,7 +100,6 @@ html,body{margin:0;height:100%;background:#11100e;color:var(--ink);font:14px/1.5
 
 #exportView,.exportPlan,#printDialog button,#printDialog a{font:500 14px "IBM Plex Sans Thai",sans-serif;border:0;border-radius:9px;padding:9px 13px;color:white;background:#193745;cursor:pointer;text-decoration:none}
 #exportView{position:fixed;top:56px;right:123px;z-index:3}
-.editing #exportView{display:none}
 #editHead .exportPlan,#printDialog a{background:#007e80}
 #printDialog{width:min(1150px,96vw);height:94dvh;padding:0;border:1px solid #526775;border-radius:16px;background:#142832;color:#fff}
 #printDialog::backdrop{background:#07131dd9}
@@ -169,6 +172,10 @@ html,body{margin:0;height:100%;background:#11100e;color:var(--ink);font:14px/1.5
 #stylePanel button[aria-pressed=true]{border-color:#00d6d2;background:#0b4a4c}
 #stylePanel input[type=range]{width:100%;accent-color:#00b5b8}
 #stylePanel .hrow{display:flex;justify-content:space-between;color:#bfe9e3}
+#stylePanel #stRrow{display:grid;grid-template-columns:1fr auto;margin-top:8px}#stylePanel #stRrow[hidden]{display:none}#stylePanel #stRrow input{grid-column:1/-1}
+#stylePanel .len{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;color:#bfe9e3;font-size:12px}#stylePanel [hidden]{display:none!important}
+#stylePanel .len input{width:72px;background:#0c151b;color:#fff;border:1px solid #ffffff2a;border-radius:8px;padding:7px 6px;font:500 13px "IBM Plex Sans Thai",sans-serif}
+#stylePanel .len button,#centerPieces{border:1px solid #ffffff22;background:#1f2e37;color:#e8f4f2;border-radius:10px;padding:8px 10px;font:500 12px "IBM Plex Sans Thai",sans-serif;cursor:pointer}#centerPieces{width:100%;margin-top:7px}
 #stylePanel small{display:block;color:#ffcfa8;margin-top:6px;min-height:1em}
 #stylePanel .muted{color:#9fb9b5;font-size:11.5px;line-height:1.5;margin-top:8px}
 #stReset{width:100%;flex-direction:row;justify-content:center;margin-top:12px;padding:9px}
@@ -186,6 +193,10 @@ html,body{margin:0;height:100%;background:#11100e;color:var(--ink);font:14px/1.5
 #coach b{color:#63e3d9}
 #coach button{margin-top:8px;border:0;border-radius:9px;padding:8px 14px;background:#007e80;color:#fff;font:600 13px "IBM Plex Sans Thai",sans-serif;cursor:pointer}
 @media(max-width:600px){.corner{top:50px;right:10px;gap:6px}.corner button{padding:7px 9px;font-size:12.5px}}
+@media(max-width:1000px){#editHead{justify-content:flex-start!important;overflow-x:auto;scrollbar-width:none}#editHead>*{flex:none}#editHead::-webkit-scrollbar{display:none}}
+@media(max-height:760px){#actions .body button{min-height:38px!important;padding-top:6px;padding-bottom:6px}#actions .body h3{margin:7px 0 4px}#actions .body{gap:5px}}
+/* a sheet is open on a phone: the bar over the piece steps aside */
+@media(max-width:760px),(max-height:520px){body:has(#inspector:not([hidden])) #quick,body:has(#stylePanel:not([hidden])) #quick,body:has(#library:not([hidden])) #quick{visibility:hidden}}
 @media(max-width:600px){#stylePanel,#library{top:108px;max-height:calc(100dvh - 122px)}}
 /* game-style editor layer (Claude): quick bar on the piece, hover name, right-click menu */
 #tools .main [data-turn],#tools .main #dupe,#tools .main #remove,#tools .main #wallMount{display:none!important}
@@ -207,9 +218,12 @@ html,body{margin:0;height:100%;background:#11100e;color:var(--ink);font:14px/1.5
 #quickPop .sw button[data-tint=""]{background:repeating-linear-gradient(45deg,#fff 0 3px,#ccc 3px 6px)}
 #quickPop .sw button[aria-pressed=true]{border-color:#00e5e6;box-shadow:0 0 0 2px #00b5b866}
 #quickPop .al{display:grid;grid-template-columns:repeat(3,auto);gap:5px}
-#quickPop .al.two{grid-template-columns:repeat(2,auto);margin-top:5px}
+#quickPop.up{top:auto;bottom:calc(100% + 7px)}
+#quickPop .al.two{grid-template-columns:repeat(2,auto);margin-top:5px}#quickPop .al.one{grid-template-columns:1fr;margin-top:5px}
 #quickPop .al button{border:0;border-radius:8px;background:#2b3a42;color:#fff;font:500 12.5px "IBM Plex Sans Thai",sans-serif;padding:7px 9px;cursor:pointer;white-space:nowrap}
-#quickPop .al button:hover{background:#3f5560}
+#quickPop .al button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:34px}#quickPop .al button:hover{background:#3f5560}#quickPop .al button:disabled{opacity:.38;cursor:not-allowed;background:#2b3a42}
+#quick>button[data-q=align]{display:inline-flex;align-items:center;gap:5px;font-size:12.5px}#quick>button[data-q=align][hidden]{display:none}
+@media(max-width:760px){#quick>button[data-q=align] span{display:none}}
 #hoverTag{position:fixed;z-index:9;pointer-events:none;display:none;background:#0b1418e8;color:#fff;font:600 12px/1.3 "IBM Plex Sans Thai",sans-serif;padding:4px 8px;border-radius:7px;border:1px solid #ffffff22;white-space:nowrap}
 #ctxMenu{position:fixed;z-index:10;min-width:210px;background:#152029fa;border:1px solid #ffffff26;border-radius:12px;padding:5px;box-shadow:0 12px 30px #0008;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #ctxMenu[hidden]{display:none}
@@ -221,34 +235,35 @@ html,body{margin:0;height:100%;background:#11100e;color:var(--ink);font:14px/1.5
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pxlogo" viewBox="0 0 1915 327"><g transform="translate(0,327) scale(0.1,-0.1)"><path data-part="letters" fill="currentColor" d="M5150 1630 l0 -1540 340 0 340 0 0 1540 0 1540 -340 0 -340 0 0 -1540z M6302 3162 c2 -5 300 -354 663 -776 363 -422 661 -770 662 -774 2 -4 -288 -344 -642 -757 -355 -412 -645 -753 -645 -757 0 -5 184 -8 409 -8 l409 0 442 515 c244 283 446 515 449 515 3 0 204 -232 446 -515 l440 -514 413 0 c226 -1 412 1 412 4 0 3 -288 341 -641 751 -352 410 -642 751 -645 758 -3 7 292 358 656 781 363 422 660 772 660 776 0 5 -184 9 -408 9 l-408 0 -459 -535 c-253 -294 -463 -535 -467 -535 -3 0 -213 241 -465 535 l-458 534 -413 1 c-228 0 -412 -4 -410 -8z M10280 1635 l0 -1535 1375 0 1375 0 0 305 0 305 -1075 0 -1075 0 0 305 0 305 745 0 745 0 0 310 0 310 -745 0 -745 0 0 305 0 305 1075 0 1075 0 0 310 0 310 -1375 0 -1375 0 0 -1535z M1400 1625 l0 -1535 340 0 340 0 0 1190 0 1190 793 -2 792 -3 67 -32 c260 -123 322 -452 126 -660 -126 -132 -129 -133 -815 -133 l-563 0 0 -346 0 -345 628 3 627 4 98 27 c736 200 1056 1043 642 1689 -108 168 -325 344 -515 417 -188 73 -147 71 -1419 71 l-1141 0 0 -1535z M13610 1625 l0 -1535 1200 0 1200 0 0 310 0 310 -860 0 -860 0 0 1225 0 1225 -340 0 -340 0 0 -1535z M17060 3140 c-453 -97 -770 -467 -770 -900 0 -419 286 -770 728 -893 73 -20 106 -21 607 -26 l530 -6 60 -28 c245 -115 237 -435 -14 -551 -45 -21 -57 -21 -843 -24 l-798 -3 0 -305 0 -305 848 3 c835 3 848 4 924 25 407 115 674 412 719 801 53 449 -248 862 -720 990 l-96 26 -520 5 -520 6 -60 28 c-198 93 -245 327 -95 477 91 91 21 85 978 88 l842 2 0 305 0 305 -857 -1 c-790 0 -865 -2 -943 -19z"/><path data-part="dot" fill="#00b5b8" d="M441 1735 c-515 -145 -415 -915 119 -915 442 0 629 567 275 837 -107 81 -269 113 -394 78z"/></g></symbol></svg>
 <canvas id="view" aria-label="บูธ PIXELS แบบ 3 มิติสมจริง real-time"></canvas>
 
 <div class="top">
-  <div class="brand"><h1>PIXELS 3×3 ม.</h1></div>
-  <div class="badge">ลากเพื่อหมุน · เลื่อนล้อเมาส์เพื่อซูม · กด W A S D เพื่อเดินชม</div>
-</div>
+  <div class="brand"><h1><button id="homeB" title="เปิดเมนูเริ่มต้น" aria-label="PIXELS BOOTH DESIGN เปิดเมนูเริ่มต้น"><svg class="pxlogo"><use href="#pxlogo"/></svg><span>BOOTH DESIGN</span></button></h1></div>
+  </div>
 
 <dialog id="printDialog" aria-label="ตัวอย่างแบบสำหรับช่าง"><header><output></output><a hidden>ดาวน์โหลด PDF</a><button>ปิด</button></header><section></section></dialog>
 <div class="corner">
-<button id="shareB" title="คัดลอกลิงก์ของแบบที่จัดไว้ ส่งให้คนอื่นเปิดดูได้">🔗 แชร์ลิงก์</button>
-<button id="shotB" title="บันทึกภาพมุมที่เห็นอยู่เป็นไฟล์ PNG">📷 บันทึกภาพ</button>
-<button id="aiB" title="ให้ AI แต่งภาพมุมนี้ให้เหมือนถ่ายจริงในห้าง">✨ ภาพสมจริง AI</button>
-<button id="exportView" class="exportPlan" disabled>ส่งออกแปลน</button>
 <button id="arrange" disabled>✥ จัดบูธเอง</button>
+<button id="menuV" data-ic="menu" aria-haspopup="dialog">เมนูงาน</button>
 </div>
 <div id="toast" role="status"></div>
-<div id="coach" hidden><b>วิธีใช้</b> · ลากเพื่อหมุน · ถ่างนิ้วหรือเลื่อนล้อเมาส์เพื่อซูม<br>กด <b>แบบบูธ A–G</b> เพื่อดูแบบอื่น · กด <b>✥ จัดบูธเอง</b> เพื่อลองวางเฟอร์นิเจอร์ เปลี่ยนสีพื้นและผนัง<br><button id="coachOk">เข้าใจแล้ว</button></div>
-<div id="editHead"><select id="editPlan" aria-label="เลือกแปลน"></select><button id="catalog">＋ เพิ่มของ</button><select id="viewSel" aria-label="มุมมอง" title="มุมมอง"><option value="3d">3D อิสระ</option><option value="plan">มุมบน (แปลน)</option><option value="front">ด้านหน้า</option><option value="back">ด้านหลัง</option><option value="left">ด้านซ้าย</option><option value="right">ด้านขวา</option><option value="iso">ไอโซเมตริก</option></select><button id="fitAll" title="ดูทั้งบูธ (Home) · F = ซูมชิ้นที่เลือก">⌂</button><span id="gizmoSeg" role="group" aria-label="ตัวจับ"><button data-gz="translate" title="ตัวจับย้าย (1)">✥</button><button data-gz="rotate" title="ตัวจับหมุน (2)">⟳</button><button data-gz="scale" title="ตัวจับยืด (3)">⤢</button></span><button id="projection" hidden>มุมบน</button><button id="orbit" aria-pressed="false" title="หมุนมุมกล้องอย่างเดียว (คลิกแล้วไม่เลือกของ)">⟲ มุมกล้อง</button><button id="styleBtn">🎨 พื้น · ผนัง</button><button class="exportPlan" disabled>ส่งออกแปลน</button><button id="shareE">🔗 แชร์</button><button id="aiE" title="ให้ AI แต่งภาพมุมนี้ให้เหมือนถ่ายจริงในห้าง">✨ AI</button><button id="done">เสร็จ</button></div>
+<div id="coach" hidden><b>วิธีใช้</b> · ลากเพื่อหมุน · ถ่างนิ้วหรือเลื่อนล้อเมาส์เพื่อซูม<br>กด <b>แบบบูธ A–K</b> เพื่อดูแบบอื่น · กด <b>✥ จัดบูธเอง</b> เพื่อลองวางเฟอร์นิเจอร์ เปลี่ยนสีพื้นและผนัง<br><button id="coachOk">เข้าใจแล้ว</button></div>
+<div id="editHead"><select id="editPlan" aria-label="เลือกแปลน"></select><button id="catalog">＋ เพิ่มของ</button><select id="viewSel" aria-label="มุมมอง" title="มุมมอง"><option value="3d">3D อิสระ</option><option value="plan">มุมบน (แปลน)</option><option value="front">ด้านหน้า</option><option value="back">ด้านหลัง</option><option value="left">ด้านซ้าย</option><option value="right">ด้านขวา</option><option value="iso">ไอโซเมตริก</option></select><button id="fitAll" title="ดูทั้งบูธ (Home) · F = ซูมชิ้นที่เลือก">⌂</button><span id="gizmoSeg" role="group" aria-label="ตัวจับ"><button data-gz="translate" title="ตัวจับย้าย (1)">✥</button><button data-gz="rotate" title="ตัวจับหมุน (2)">⟳</button><button data-gz="scale" title="ตัวจับยืด (3)">⤢</button></span><button id="projection" hidden>มุมบน</button><button id="orbit" aria-pressed="false" title="หมุนมุมกล้องอย่างเดียว (คลิกแล้วไม่เลือกของ)">⟲ มุมกล้อง</button><button id="styleBtn">🎨 พื้น · ผนัง</button><button id="menuE" data-ic="menu" aria-haspopup="dialog">เมนูงาน</button><button id="done">เสร็จ</button></div>
 <aside id="stylePanel" hidden aria-label="ปรับพื้นและผนัง">
 <header><strong>ปรับพื้นและผนัง</strong><button id="stClose">ปิด</button></header>
-<h3>ขนาดบูธ (ขยายไปทางขวาและด้านหน้า)</h3><div class="shape" id="stSize"></div>
+<h3>ขนาดบูธ (ขยายไปทางขวาและด้านหน้า)</h3><div class="shape" id="stSize"></div><button id="centerPieces">จัดของทั้งชุดเข้ากลางพื้นที่</button>
 <div class="custom"><span>กำหนดเอง</span><label>กว้าง <input type="number" id="stW" step="0.1" inputmode="decimal"> ม.</label><label>ลึก <input type="number" id="stD" step="0.1" inputmode="decimal"> ม.</label></div>
 <h3>พื้นบูธ</h3><div class="sw" id="stFloor"></div>
 <h3>สีผนัง</h3><div class="sw" id="stWall"></div>
 <h3>ทรงผนัง</h3><div class="shape" id="stShape"></div>
+<div class="hrow" id="stRrow" hidden><label for="stR">รัศมีมุมโค้ง</label><b id="stRv"></b><input type="range" id="stR" aria-label="รัศมีมุมผนังโค้ง"></div>
+<div id="stLen"><h3>ความยาวผนัง</h3>
+<div class="len"><label>ผนังหลัง <input type="number" id="stBW" step="10" min="500" inputmode="numeric"> มม.</label><button data-full="bw">เต็มความกว้างบูธ</button></div>
+<div class="len"><label>ผนังข้าง <input type="number" id="stSL" step="10" min="500" inputmode="numeric"> มม.</label><button data-full="sl">เต็มความลึกบูธ</button></div></div>
 <h3>ความสูงผนัง (จากพื้นห้าง)</h3><div class="hrow"><span>1,800</span><b id="stHv"></b><span>2,400</span></div><input type="range" id="stH" aria-label="ความสูงผนัง">
 <small id="stNote"></small>
-<p class="muted">สูงสุด 2,400 มม. ตามกฎห้าง • ตั้งค่าแยกตามแบบ A–G • ของที่ติดผนังสูงกว่าผนังใหม่ ให้ลากลงในโหมดจัดบูธ</p>
+<p class="muted">2,400 มม. คือค่าของงานนี้ สถานที่อื่นอาจกำหนดต่างกัน • ตั้งค่าแยกตามแบบ • ถ้าของบนผนังสูงกว่าผนังใหม่ ให้ลากลงมา</p>
 <button id="stReset">คืนค่าตามแบบ</button>
 </aside>
 <aside id="library" hidden>
@@ -260,33 +275,35 @@ html,body{margin:0;height:100%;background:#11100e;color:var(--ink);font:14px/1.5
 <div class="main"><button id="toolMin" title="ย่อแผงให้เล็ก" aria-label="ย่อแผง">▾</button><select id="pick" aria-label="ชิ้นงานในแปลน"></select>
 <button data-turn="1" title="หมุนซ้าย 10° (Q)" aria-label="หมุนซ้าย 10 องศา">↶</button><button data-turn="-1" title="หมุนขวา 10° (E)" aria-label="หมุนขวา 10 องศา">↷</button>
 <button id="wallMount" hidden title="ติดผนัง: ซ่อนฐาน แล้วชิดผนังที่ใกล้ที่สุด (M)">▥ ติดผนัง</button><button id="dupe" title="ทำซ้ำ (Ctrl/⌘ + D)">⧉ ทำซ้ำ</button><button id="remove" title="ลบ (Delete)">ลบ</button>
-<button id="undo" title="ย้อนกลับ (Ctrl/⌘ + Z)" aria-label="ย้อนกลับ">↩</button><button id="redo" title="ทำซ้ำขั้นที่ย้อน (Ctrl/⌘ + Shift + Z)" aria-label="ทำซ้ำขั้นที่ย้อน">↪</button><button id="more" aria-expanded="false" title="ตำแหน่ง ขนาด สี วัสดุ">ปรับละเอียด ▴</button></div>
-<div class="more" hidden>
-<div><select id="support" aria-label="วางบนหรือติดกับ"></select>
-<button data-lift="-1" title="ลดลง 1 ซม. (Page Down)">↓ 1 ซม.</button><button data-lift="1" title="ยกขึ้น 1 ซม. (Page Up)">↑ 1 ซม.</button><button id="drop" title="วางลงบนพื้นหรือโต๊ะด้านล่าง (G)">⤓ ลงพื้น</button><button id="reset" title="คืนของทุกชิ้นตามแบบ">คืนผัง</button></div>
-<div class="row3"><button id="lock" title="ล็อก / ปลดล็อก (L)">🔒 ล็อก</button><button id="hide" title="ซ่อน / แสดง (H)">◌ ซ่อน</button><button id="showAll" hidden title="แสดงทุกชิ้นที่ซ่อน (Alt + H)">แสดงที่ซ่อน</button></div>
-<div class="row3"><label>จากซ้าย <input type="number" id="posX" step="10" inputmode="numeric"> มม.</label><label>จากหน้า <input type="number" id="posY" step="10" inputmode="numeric"> มม.</label><label>หมุน <input type="number" id="posA" step="5" inputmode="numeric">°</label></div>
-<div class="row3"><label>สูงจากพื้นห้าง <input type="number" id="posH" step="10" inputmode="numeric"> มม.</label><label>เอียง X <input type="number" id="rotX" step="5" inputmode="numeric">°</label><label>Z <input type="number" id="rotZ" step="5" inputmode="numeric">°</label></div>
-<div class="row3" id="stretch" hidden><b>ขนาด</b><label>ยาว <input type="number" id="sizeW" step="50" inputmode="numeric"> มม.</label><label>ลึก <input type="number" id="sizeD" step="50" inputmode="numeric"> มม.</label><label>สูง <input type="number" id="sizeH" step="50" inputmode="numeric"> มม.</label></div>
-<div id="tint"></div>
-<div class="row3 prefs"><label>กริด <select id="snapGrid"><option value="auto">อัตโนมัติ</option><option value="0.01">1 ซม.</option><option value="0.05">5 ซม.</option><option value="0.1">10 ซม.</option><option value="0.5">50 ซม.</option><option value="0">ปิด</option></select></label><label><input type="checkbox" id="snapObj"> ชิดของ/ผนัง</label><label><input type="checkbox" id="clashOn"> เตือนชน</label><label><input type="checkbox" id="dimsOn"> เส้นบอกระยะ</label></div>
-<details class="keys"><summary>⌨ ปุ่มลัด</summary>Shift + คลิก เลือกหลายชิ้น · ลากกรอบในมุมบน · Ctrl/⌘ + A ทั้งหมด · Delete ลบ · Q / E หมุน · ลูกศร 1 ซม. (Shift 10 ซม.) · Page Up / Down ยก · G ลงพื้น · L ล็อก · M ระแนงติดผนัง · H ซ่อน · F ซูมชิ้นที่เลือก · Home ดูทั้งบูธ · 1 / 2 / 3 ย้าย / หมุน / ยืด (0 ปิด) · Ctrl/⌘ + D ทำซ้ำ · Ctrl/⌘ + G จัดกลุ่ม · Ctrl/⌘ + Z / Shift + Z ย้อน / ทำซ้ำ · คลิกขวา เมนูคำสั่ง · ลากจุดกลมที่ขอบชิ้น ยืด / หด · W A S D บิน · Space ขึ้น · Shift / C ลง · Esc ออก</details>
-</div>
+<button id="undo" title="ย้อนกลับ (Ctrl/⌘ + Z)" aria-label="ย้อนกลับ">↩</button><button id="redo" title="ทำซ้ำขั้นที่ย้อน (Ctrl/⌘ + Shift + Z)" aria-label="ทำซ้ำขั้นที่ย้อน">↪</button><button id="more" aria-expanded="false" title="ตำแหน่ง ขนาด สี วัสดุ">ปรับละเอียด</button></div>
 <div class="row3" id="alignRow" hidden><b>จัดแนว</b><button data-align="left" title="ชิดซ้าย">⇤</button><button data-align="cx" title="กึ่งกลางแนวกว้าง">↔</button><button data-align="right" title="ชิดขวา">⇥</button><button data-align="back" title="ชิดหลัง">⤒</button><button data-align="cz" title="กึ่งกลางแนวลึก">↕</button><button data-align="front" title="ชิดหน้า">⤓</button><button data-align="distX" title="เว้นระยะเท่ากัน แนวกว้าง">⋯</button><button data-align="distZ" title="เว้นระยะเท่ากัน แนวลึก">⋮</button><button id="group" title="จัดกลุ่ม (Ctrl/⌘ + G)">▣ กลุ่ม</button><button id="ungroup" title="แยกกลุ่ม (Ctrl/⌘ + Shift + G)">แยก</button></div>
 <output></output>
 </div>
+<aside id="inspector" class="more" hidden aria-label="ปรับละเอียด"><header><strong>ปรับละเอียด</strong><button id="inspectorX" aria-label="ปิด"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+<div id="stretch" hidden><h3>ขนาด (มม.)</h3><div class="g three"><label class="n">กว้าง<input type="number" id="sizeW" step="10" inputmode="numeric"></label><label class="n">ลึก<input type="number" id="sizeD" step="10" inputmode="numeric"></label><label class="n">สูง<input type="number" id="sizeH" step="10" inputmode="numeric"></label></div><label class="t" id="keepRound" title="ปิดไว้เพื่อบีบเป็นวงรี"><input type="checkbox" checked> คงทรงกลม</label></div>
+<div id="fixedSize" class="muted" hidden></div>
+<h3>ตำแหน่ง (มม.)</h3><div class="g three"><label class="n">จากซ้าย<input type="number" id="posX" step="10" inputmode="numeric"></label><label class="n">จากหน้า<input type="number" id="posY" step="10" inputmode="numeric"></label><label class="n">สูงจากพื้นห้าง<input type="number" id="posH" step="10" inputmode="numeric"></label></div>
+<h3>หมุนและเอียง (องศา)</h3><div class="g three"><label class="n">หมุน<input type="number" id="posA" step="5" inputmode="numeric"></label><label class="n">เอียง X<input type="number" id="rotX" step="5" inputmode="numeric"></label><label class="n">เอียง Z<input type="number" id="rotZ" step="5" inputmode="numeric"></label></div>
+<h3>วางบนหรือติดกับ</h3><select id="support" aria-label="วางบนหรือติดกับ"></select>
+<div class="g three" style="margin-top:8px"><button data-lift="-1" title="ลดลง 1 ซม. (B หรือ Page Down)">↓ 1 ซม. <kbd>B</kbd></button><button data-lift="1" title="ยกขึ้น 1 ซม. (T หรือ Page Up)">↑ 1 ซม. <kbd>T</kbd></button><button id="drop" title="วางลงบนพื้นหรือโต๊ะด้านล่าง (G)">⤓ ลงพื้น <kbd>G</kbd></button></div>
+<div class="g" style="margin-top:8px"><button id="lock" title="ล็อก / ปลดล็อก (L)">🔒 ล็อก</button><button id="hide" title="ซ่อน / แสดง (H)">◌ ซ่อน</button><button id="showAll" hidden title="แสดงทุกชิ้นที่ซ่อน (Alt + H)">แสดงที่ซ่อน</button></div>
+<h3></h3><div id="tint"></div>
+<h3>ตัวช่วยจัดวาง</h3><label class="n">ระยะกริด<select id="snapGrid"><option value="auto">อัตโนมัติ</option><option value="0.01">1 ซม.</option><option value="0.05">5 ซม.</option><option value="0.1">10 ซม.</option><option value="0.5">50 ซม.</option><option value="0">ปิด</option></select></label>
+<label class="t"><input type="checkbox" id="snapObj"> ดูดชิดของและผนัง</label><label class="t" title="ของที่ไม่มีอะไรรองรับจะตกลงบนโต๊ะหรือพื้น"><input type="checkbox" id="gravityOn"> แรงโน้มถ่วง (ของไม่ลอย)</label><label class="t" title="ตอนเดินด้วย W A S D เมาส์จะหันมองแทน กด Esc เพื่อคืนเมาส์"><input type="checkbox" id="lockOn"> เดินแล้วใช้เมาส์หันมอง (แบบเกม)</label><label class="t"><input type="checkbox" id="clashOn"> เตือนเมื่อชน</label><label class="t"><input type="checkbox" id="dimsOn"> เส้นบอกระยะ</label>
+<button id="reset" style="width:100%;margin-top:8px" title="คืนของทุกชิ้นตามแบบ">คืนผังตามแบบ</button>
+<details class="keys"><summary>⌨ ปุ่มลัด</summary>Shift + คลิก เลือกหลายชิ้น · ลากกรอบในมุมบน · Ctrl/⌘ + A ทั้งหมด · Delete ลบ · Q / E หมุน · T ยกขึ้น / B ลดลง 1 ซม. (Shift 10 ซม.) · G ลงพื้น · ลูกศร เลื่อนชิ้นที่เลือก 1 ซม. (Shift 10 ซม.) ของติดผนัง ขึ้น / ลง = สูง / ต่ำ · L ล็อก · M ระแนงติดผนัง / โลโก้โค้งตามผิว · H ซ่อน · F ซูมชิ้นที่เลือก · Home ดูทั้งบูธ · 1 / 2 / 3 ย้าย / หมุน / ยืด (0 ปิด) · Ctrl/⌘ + D ทำซ้ำ · Ctrl/⌘ + G จัดกลุ่ม · Ctrl/⌘ + Z / Shift + Z ย้อน / ทำซ้ำ · คลิกขวา เมนูคำสั่ง · ลากจุดกลมที่ขอบชิ้น ยืด / หด · W A S D เดิน (กด W สองครั้ง วิ่ง) · เมาส์หันมอง · Space ลอยขึ้น · C ลง (ไม่ได้เลือกของ ใช้ Shift ได้ด้วย) · Home กลับมุมปกติ · ไม่ได้เลือกอะไร ลูกศร = มุมกล้อง · Esc ออก</details></aside>
 <section id="plan" aria-label="แบบบูธ"></section>
 <div class="bar" id="bar"></div>
 
 <div class="pad" id="pad">
-  <span></span><button data-k="f" aria-label="เดินหน้า">▲</button><span></span>
+  <button data-k="d" aria-label="ลดระดับลง">⤓</button><button data-k="f" aria-label="เดินหน้า">▲</button><button data-k="u" aria-label="ลอยขึ้น">⤒</button>
   <button data-k="l" aria-label="ไปซ้าย">◀</button><button data-k="b" aria-label="ถอยหลัง">▼</button><button data-k="r" aria-label="ไปขวา">▶</button>
 </div>
-<div class="hint" id="hint">โหมดเดิน: ใช้ <b>W A S D</b> หรือปุ่มลูกศรเพื่อเดิน · ลากเมาส์เพื่อหันมอง · กด <b>Shift</b> เพื่อเดินเร็ว</div>
+<div class="hint" id="hint" role="status"><span></span><button>ออกจากการเดิน (Esc)</button></div>
 
 <div id="load">
   <div class="box">
-    <div class="title">PIXELS BOOTH</div>
+    <div class="title"><svg class="pxlogo"><use href="#pxlogo"/></svg><span>BOOTH DESIGN</span></div>
     <div class="sub">กำลังโหลดฉากและพื้นผิวสมจริง… <span id="pct">0%</span></div>
     <i><b id="prog"></b></i>
   </div>
@@ -295,7 +312,204 @@ html,body{margin:0;height:100%;background:#11100e;color:var(--ink);font:14px/1.5
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
-<script type="module">
+<style>
+/* ---- one set of rules for panels, dialogs and small screens (22 Dec) ---- */
+:root{--bar:16px;--panel:#142029f5;--line:#ffffff24;--teal:#007e80;--soft:#22323b;--tint:#bfe9e3;--safe:env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}
+button,select,input,textarea{font-family:"IBM Plex Sans Thai",system-ui,sans-serif}
+.ic{display:inline-flex;vertical-align:middle;flex:none}
+:is(button,select,input,summary,a):focus-visible{outline:2px solid #7fe9ff;outline-offset:2px}
+#dims{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:hidden}
+#view.measuring{cursor:crosshair}
+.corner{top:12px;align-items:center;z-index:5}.top .badge{display:none}
+.corner button{display:inline-flex;align-items:center;gap:7px;min-height:42px}
+#bar{bottom:calc(var(--bar) + var(--safe));overflow:visible;gap:4px}
+#bar .views{display:contents}#viewsB{display:none}
+#bar .views .group{display:none}
+#plan{top:68px;width:min(336px,calc(100vw - 32px));max-height:calc(100dvh - 160px - var(--bar));background:var(--panel);padding:12px 14px}
+#plan .tabs{padding-right:38px}#plan .tabs button{padding:0}
+.panelX{position:absolute;top:12px;right:10px;width:38px;height:38px;border:0;border-radius:10px;background:#ffffff14;color:#fff;cursor:pointer;display:grid;place-items:center}
+#plan .facts{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#0b4a4c80;color:#d5f7f3;font-size:12.5px}
+#plan .more{border:0;background:none;color:#7fe6e4;font:600 13px "IBM Plex Sans Thai",sans-serif;padding:8px 0;cursor:pointer;display:none;align-items:center;gap:4px}
+#plan .edited{color:#ffd7a3}
+#layers.on{top:68px!important;right:16px;width:min(330px,calc(100vw - 32px))!important;max-height:calc(100dvh - 160px - var(--bar))!important;background:var(--panel)!important;z-index:4;padding:12px!important}
+#layers .facts{font-size:13px;color:#d5f7f3;background:#0b4a4c80;border-radius:10px;padding:8px 10px;margin:0 44px 6px 0}
+#layers{position:fixed;overflow:auto;border-radius:14px;color:#eef1f8;display:none;font:14px/1.4 "IBM Plex Sans Thai",sans-serif;border:1px solid var(--line);box-shadow:0 8px 28px #0005}#layers.on{display:block}#layers .row{display:flex;gap:4px}#layers .row button{display:flex;align-items:center;gap:9px;flex:1;min-width:0;text-align:left;min-height:40px;padding:6px 8px;border:0;border-radius:9px;background:none;color:inherit;font-size:14px;cursor:pointer}#layers .row button:hover{background:#ffffff14}#layers .row button[aria-pressed=false]:not(.rul){opacity:.55}#layers .row .rul{flex:none;width:44px;justify-content:center;color:#9fb9b5}#layers .row .rul[aria-pressed=true]{background:#007e80;color:#fff}#layers .all{width:100%;min-height:42px;border:0;border-radius:10px;background:var(--soft);color:#fff;font-size:14px;cursor:pointer;margin:0 0 6px}#layers h3{margin:10px 8px 2px;color:#7fe0da;font-weight:600;font-size:13px}#layers .none{color:var(--muted);padding:4px 8px}
+#library,#stylePanel{top:76px!important;max-height:calc(100dvh - 92px)!important;z-index:9}
+#library header,#stylePanel header{position:sticky;top:-15px;background:#16232d;z-index:3;width:calc(100% + 30px)!important;margin:-15px -15px 4px;padding:12px 15px}
+#library nav.chips{top:47px!important}
+#stylePanel header{top:-14px;margin:-14px -15px 4px}
+#library header button,#stylePanel header button{min-height:38px;padding:6px 14px!important;font-size:13px!important}
+/* details of the selected piece: a slim panel at the side, never over the booth */
+#inspector{position:fixed;z-index:6;right:12px;top:76px;bottom:calc(var(--bar) + 62px + var(--safe));width:300px;overflow:auto;background:var(--panel);color:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px 14px;box-shadow:0 8px 30px #0005;font-size:13px;display:none}
+.editing #inspector:not([hidden]){display:block}
+#inspector header{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-12px;margin:-12px -14px 0;padding:10px 14px;background:#16232d;z-index:2}
+#inspector h3{margin:14px 0 6px;font-size:12.5px;color:#75dace;font-weight:600}
+#inspector .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}#inspector .g.three{grid-template-columns:1fr 1fr 1fr}
+#inspector label.n{display:block;font-size:12px;color:var(--tint)}
+#inspector label.n input{display:block;width:100%;margin-top:3px;background:#0c151b;color:#fff;border:1px solid var(--line);border-radius:9px;padding:8px;font-size:14px}
+#inspector select{width:100%;background:#0c151b;color:#fff;border:1px solid var(--line);border-radius:9px;padding:9px 8px;font-size:13px}
+#inspector button{background:var(--soft);color:#eef7f7;border:0;border-radius:9px;min-height:38px;padding:7px 10px;font-size:13px;cursor:pointer}
+#inspector button:hover{background:#35505c}#inspector button:disabled{opacity:.4;cursor:default}
+#inspector header button{width:38px;padding:0;display:grid;place-items:center}
+#inspector .t{display:flex;align-items:center;gap:8px;min-height:34px;color:var(--tint);cursor:pointer}#inspector input[type=checkbox]{accent-color:#00b3b4;width:17px;height:17px}
+#inspector #tint{display:flex;flex-wrap:wrap;gap:7px}#inspector #tint span{width:100%;font-size:12.5px;color:#75dace;font-weight:600}
+#inspector #tint button{width:28px;height:28px;min-height:0;padding:0;border-radius:50%;background:var(--c);border:2px solid #ffffff40}
+#inspector #tint button[data-tint=""]{background:var(--fl-def)}#inspector #tint button[aria-pressed=true]{border-color:#00fff0;box-shadow:0 0 0 2px #00b5b866}
+#inspector .keys{color:#9fb9b5;font-size:12px;line-height:1.7;margin-top:10px}#inspector .keys summary{cursor:pointer;color:#75dace;font-size:12.5px}
+.editing #tools{bottom:calc(var(--bar) + var(--safe));width:min(560px,96vw)}
+.editing #editHead{flex-wrap:nowrap;max-width:calc(100vw - 16px);scrollbar-width:none}
+#editHead>*{flex-shrink:0}#editHead #done{order:-3}#editHead #catalog{order:-2}#editHead #styleBtn{order:-1}#editHead button{min-height:38px;display:inline-flex;align-items:center;gap:6px}
+#editHead #editPlan{max-width:210px;text-overflow:ellipsis}
+#measureBar,#previewBar,#showBar{position:fixed;z-index:12;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:#0b2a33f2;color:#fff;border:1px solid var(--line);border-radius:14px;padding:7px 8px 7px 14px;box-shadow:0 8px 26px #0006;max-width:calc(100vw - 16px);font-size:14px}
+#measureBar{top:66px}#measureBar output{white-space:pre-wrap;font-weight:600}
+#previewBar{top:12px;z-index:11}.editing #previewBar{top:66px}
+#showBar{bottom:calc(var(--bar) + var(--safe));padding:7px 8px}
+:is(#measureBar,#previewBar,#showBar) button,#backup{border:0;border-radius:10px;background:var(--teal);color:#fff;min-height:40px;padding:8px 13px;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+:is(#measureBar,#previewBar,#showBar) button.ghost{background:#ffffff1c}
+#backup{position:fixed;z-index:13;top:66px;left:50%;transform:translateX(-50%);background:#a33a2a;box-shadow:0 6px 20px #0006}
+body.showing>*:not(#view,#showBar,script,style){display:none!important}
+#toast{z-index:30;top:66px;max-width:min(560px,92vw);text-align:center}
+#coach{bottom:calc(var(--bar) + 66px + var(--safe));z-index:6}
+.hint{bottom:calc(var(--bar) + 66px + var(--safe))}.pad{bottom:calc(var(--bar) + 66px + var(--safe));z-index:5}
+/* dialogs */
+.px{color:#eef6f6;background:#13212a;border:1px solid var(--line);border-radius:18px;padding:0;width:min(620px,calc(100vw - 20px));max-height:min(86dvh,900px);box-shadow:0 24px 80px #000a;font:15px/1.6 "IBM Plex Sans Thai",sans-serif;overflow:hidden}
+.px[open]{display:flex;flex-direction:column}.px::backdrop{background:#040c11b0}
+.px>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 14px 10px 20px;border-bottom:1px solid var(--line)}
+.px h2{margin:0;font-size:18px;font-weight:600}.px h3{margin:18px 0 6px;font-size:14px;color:#7fe0da;font-weight:600}
+.px>.body{padding:14px 20px 18px;overflow:auto;flex:1;min-height:0}.px>.body>:first-child{margin-top:0}
+#hint{left:50%;right:auto;top:66px;bottom:auto;transform:translateX(-50%);max-width:calc(100vw - 24px);background:var(--panel);color:#d5e4e4;z-index:6;text-align:center;font-size:13px;line-height:1.7}#hint b{color:#fff}#hint button{margin-left:10px;border:0;border-radius:8px;padding:5px 11px;background:var(--soft);color:#fff;font:500 13px "IBM Plex Sans Thai",sans-serif;cursor:pointer}
+body:has(#previewBar:not([hidden])) #hint{top:122px}
+.aiming #hint{pointer-events:none;opacity:.86}.aiming #hint button,.aiming #quick,.aiming #coach{display:none!important}
+body.aiming::after{content:"";position:fixed;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);z-index:7;pointer-events:none;mix-blend-mode:difference;background:linear-gradient(#fff,#fff) center/22px 2px no-repeat,linear-gradient(#fff,#fff) center/2px 22px no-repeat}
+kbd{font:600 11px/1 "Space Grotesk";padding:3px 5px;border-radius:5px;background:#ffffff1c;margin-left:3px}@media(hover:none){kbd{display:none}}
+.px>footer{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;align-items:center;padding:12px 16px;border-top:1px solid var(--line);background:#101c24}
+.px button,.px .btn{border:0;border-radius:10px;background:var(--soft);color:#eef7f7;min-height:42px;padding:9px 15px;font-size:14.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:7px;justify-content:center}
+.px button:hover,.px .btn:hover{background:#35505c}.px button:disabled{opacity:.45;cursor:default}
+.px button.main,.px .btn.main,#start button.main{background:#008a8c;color:#fff;font-weight:600}.px button.main:hover{background:#00a0a2}.px button.danger{background:#a83a2c}
+.px button.ghost{background:none;border:1px solid var(--line);font-size:13.5px;min-height:38px}
+.px .x{width:42px;padding:0;background:none;flex:none}
+.muted{color:#a4bdbc;font-size:13px;margin:4px 0 8px}
+.field{display:block}.field>span{display:block;font-size:12.5px;color:var(--tint);margin-bottom:3px}
+:is(.px,#start) :is(input[type=text],input[type=number],textarea,select){width:100%;background:#0b161c;color:#fff;border:1px solid #ffffff30;border-radius:10px;padding:10px 11px;font-size:16px;min-height:42px}
+:is(.px,#start) input::placeholder{color:#e9b98a;opacity:.85}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.grid.two{grid-template-columns:1fr 1fr;margin:12px 0 4px}
+.facts{margin:8px 0;padding-left:20px;color:#d6e6e5;font-size:14px}.facts li{margin:3px 0}
+.tick{display:flex;align-items:center;gap:8px;min-height:36px}.tick input{width:19px;height:19px;accent-color:#00b3b4}
+.verdict{display:flex;align-items:center;gap:10px;border-radius:12px;padding:10px 14px;background:#0d4a35}.verdict.mid{background:#58430f}.verdict.bad{background:#6b2a20}
+.warnbox{background:#58430f80;border:1px solid #d8a94466;border-radius:12px;padding:10px 14px;font-size:14px;margin:10px 0}.warnbox ul{margin:4px 0 0;padding-left:20px}
+.list{display:grid;gap:6px;margin:10px 0}.px .issue{justify-content:flex-start;text-align:left;width:100%;font-size:14px;line-height:1.45}.px .issue .ic{color:#ffcf7a}.px .issue.error .ic{color:#ff9a86}.px .issue span:nth-child(2){flex:1}.px .issue em{font-style:normal;color:#7fe0da;font-size:12.5px;white-space:nowrap}
+/* work menu */
+.menu{width:min(340px,calc(100vw - 20px));margin:62px 16px auto auto}
+.menu .body{display:grid;gap:6px;padding:8px 14px 14px!important}.menu h3{margin:8px 4px 0}.menu .body button{justify-content:flex-start;width:100%;background:var(--soft)}.menu .body button .ic{color:#7fe0da}
+/* works */
+.work{display:flex;gap:6px;margin:6px 0}.work .open{flex:1;flex-direction:column;align-items:flex-start;gap:0;text-align:left;line-height:1.4;background:var(--soft);border:0;border-radius:10px;color:#fff;padding:9px 13px;cursor:pointer;min-width:0}.work .open b{font-weight:600;overflow:hidden;text-overflow:ellipsis;max-width:100%}.work .open span{font-size:12.5px;color:#a9c6c4}.work.now .open{outline:2px solid #00b3b4}
+.work .x{border:0;border-radius:10px;width:42px;background:var(--soft);color:#cfe3e2;cursor:pointer;display:grid;place-items:center;padding:0}
+.file{position:relative;cursor:pointer;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+/* BOQ */
+.px.wide{width:min(860px,calc(100vw - 20px))}
+.item{border:1px solid var(--line);border-radius:12px;margin:6px 0;background:#182832}.item[open]{background:#1c303b}
+.item summary{display:grid;grid-template-columns:minmax(0,1fr) 74px 84px 104px;gap:8px;align-items:center;padding:9px 12px;cursor:pointer;list-style:none;font-size:14px}.item summary::-webkit-details-marker{display:none}
+.item .nm b{display:block;font-weight:600}.item .nm small{color:#a9c6c4;font-size:12.5px;display:block}.item .nm .stale{color:#ffcf7a}
+.item .src{font-size:12px;text-align:center;border-radius:99px;padding:2px 6px;background:#ffffff14}.item .src[data-s=ใช้ซ้ำ]{background:#0d5a4a}.item .src[data-s=ทำใหม่]{background:#5b4516}
+.item .qty,.item .sum{text-align:right;white-space:nowrap}.item .sum.wait{color:#ffcf7a;font-weight:500}
+.item .edit{padding:2px 12px 12px}.item .line{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.total{flex:1;font-weight:600;min-width:200px}.total.open{color:#ffcf7a}
+/* PDF preview */
+#printDialog a[download]{background:#008a8c}
+/* start menu */
+#start{position:fixed;inset:0;z-index:20;overflow:auto;background:linear-gradient(160deg,#0b161dee,#0e2229f2 60%,#0a3236f0);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:clamp(18px,4vw,44px) clamp(14px,4vw,40px) calc(90px + var(--safe))}
+#start .in{max-width:1040px;margin:0 auto}
+#start .hd{display:flex;align-items:center;gap:12px;margin-bottom:22px}#start .hd h2{margin:0;font:600 clamp(20px,3vw,28px)/1.1 "Space Grotesk","IBM Plex Sans Thai",sans-serif;letter-spacing:.05em;display:flex;align-items:center;gap:.55em}#start .hd>div{flex:1}#start .sub{margin:8px 0 0;color:var(--muted);font-size:15px}
+#start button{cursor:pointer;color:#fff;border:0}
+#start .round{width:46px;height:46px;border-radius:13px;background:#ffffff14;display:grid;place-items:center;flex:none}
+#start .resume{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border-radius:16px;padding:14px 18px;background:#ffffff12;border:1px solid var(--line);margin-bottom:14px}#start .resume b{display:block;font-size:16px;font-weight:600}#start .resume small{color:#bcd5d4;font-size:13.5px}#start .resume .ic{color:#7fe0da}
+#start .tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#start .tile{display:flex;flex-direction:column;gap:8px;text-align:left;border-radius:22px;padding:clamp(20px,3vw,34px);min-height:clamp(150px,26vh,250px);background:#ffffff12;border:1px solid var(--line);transition:background .18s,transform .18s}
+#start .tile:first-child{background:#008284;border-color:#4fd0cf80}#start .tile:hover{transform:translateY(-2px);background:#ffffff20}#start .tile:first-child:hover{background:#00989a}
+#start .tile b{font-size:clamp(20px,2.6vw,27px);font-weight:600;margin-top:auto}#start .tile span:last-child{color:#ffffffd0;font-size:15px;line-height:1.5}
+#start h3{margin:22px 0 8px;font-size:15px;font-weight:600;color:#8fe6e0}
+#start .form{max-width:680px}#start .chips{display:flex;flex-wrap:wrap;gap:8px}#start .chips button{background:#ffffff14;border:1px solid var(--line);border-radius:11px;min-height:44px;padding:8px 15px;font-size:14.5px}#start .chips button[aria-pressed=true]{background:#008a8c;border-color:#5fe0de}
+#start .custom{display:flex;gap:14px;margin-top:10px;flex-wrap:wrap}#start .custom label{display:flex;align-items:center;gap:7px}#start .custom input{width:88px}
+#start .big{margin-top:24px;width:100%;min-height:54px;border-radius:14px;font-size:17px}
+#start .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}#start .card{background:#ffffff10;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+#start .pic{all:unset;cursor:pointer;display:block;position:relative;flex:1}#start .pic:focus-visible{outline:2px solid #7fe9ff}#start .pic img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:#22343c}#start .pic:hover img{filter:brightness(1.08)}
+#start .pic i{position:absolute;top:9px;left:9px;font:600 15px/30px "Space Grotesk";width:30px;text-align:center;border-radius:9px;background:#0b161dd9}#start .pic em{position:absolute;top:9px;right:9px;font:600 12px/1 "IBM Plex Sans Thai";padding:7px 9px;border-radius:99px;background:#5b4516;color:#ffe2b0}#start .pic b{display:block;padding:10px 13px 4px;font-weight:600;font-size:14.5px;line-height:1.4}
+#start .link{background:none;color:#7fe6e4;font-size:13.5px;min-height:42px;padding:8px 13px;text-align:left}#start .link:hover{text-decoration:underline}#start .file{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:11px;padding:0 16px;margin-top:8px}
+/* Netlify's own badge sits bottom right (about 175 × 38 px, 20 px up): below this width the bar would run into it */
+@media(max-width:1240px){:root{--bar:68px}}
+@media(max-width:1000px),(max-height:520px){
+ #viewsB{display:inline-flex;align-items:center;gap:4px}
+ #bar .views{display:none;position:absolute;right:0;bottom:calc(100% + 8px);width:min(300px,calc(100vw - 16px));max-height:calc(100dvh - 190px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 10px 30px #0007}
+ #bar .views.open{display:grid;grid-template-columns:1fr 1fr;gap:6px}#bar .views .sep{display:none}#bar .views button{background:var(--soft);min-height:44px}#bar .views button[aria-pressed=true]{background:var(--blue)}
+ #bar>.sep{display:none}#bar button{min-height:44px;font-size:13.5px;padding:0 12px}
+}
+@media(max-width:760px){
+ .top{padding:10px 12px}.brand h1{font-size:16px}
+ .corner{top:46px;right:8px;gap:6px}.corner button{font-size:13px;padding:8px 11px;min-height:42px}
+ #bar{left:50%;right:auto;transform:translateX(-50%);max-width:calc(100vw - 12px)}
+ #plan{left:8px;right:8px;width:auto;top:auto;bottom:calc(var(--bar) + 62px + var(--safe));max-height:min(46dvh,420px)}
+ #plan .more{display:inline-flex}#plan.mini :is(.facts,.edited,p,h3,ul){display:none}#plan h2{font-size:14.5px;margin:0}
+ #layers.on{left:8px;right:8px;width:auto!important;top:auto!important;bottom:calc(var(--bar) + 62px + var(--safe))!important;max-height:min(46dvh,420px)!important}
+ #library,#stylePanel{left:8px!important;right:8px!important;width:auto!important;top:auto!important;bottom:calc(var(--bar) + var(--safe));max-height:min(62dvh,560px)!important}
+ #inspector{left:8px;right:8px;width:auto;top:auto;bottom:calc(var(--bar) + 64px + var(--safe));max-height:min(44dvh,400px)}
+ .editing #editHead{left:0;right:0;transform:none;width:100%;max-width:none;top:0;border-radius:0 0 14px 14px;justify-content:flex-start;overflow-x:auto;padding:7px 8px}
+ .editing #tools{width:calc(100vw - 12px)}
+ #measureBar{top:96px;flex-wrap:wrap;justify-content:center}#previewBar{top:94px;flex-wrap:wrap;justify-content:center;width:calc(100vw - 16px)}.editing #previewBar{top:62px}#toast,#backup{top:96px}
+ .px{width:calc(100vw - 16px);max-height:calc(100dvh - 84px - var(--safe));margin:8px auto auto}
+ .menu{margin:92px 8px auto auto;max-height:calc(100dvh - 170px)}
+ #start .tiles{grid-template-columns:1fr}#start .tile{min-height:132px}#start .cards{grid-template-columns:1fr 1fr;gap:10px}#start .pic b{font-size:13px}
+ .item summary{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.item .src{justify-self:start;grid-row:2}.item .qty{grid-row:1;grid-column:2}.item .sum{grid-row:2;grid-column:2}
+ .px>footer button,.px>footer .btn{flex:1 1 auto}
+}
+@media(max-height:520px){
+ .top{padding:8px 12px}.corner{top:8px;right:8px}.brand h1{font-size:16px}
+ #plan,#layers.on,#library,#stylePanel,#inspector{top:58px!important;bottom:calc(var(--bar) + 54px + var(--safe))!important;max-height:none!important;width:min(330px,46vw)!important}
+ #plan{left:8px;right:auto}#layers.on,#inspector,#stylePanel{left:auto!important;right:8px!important}#library{left:8px!important;right:auto!important}
+ .editing :is(#library,#stylePanel,#inspector){bottom:8px!important}
+ #previewBar{top:56px}#measureBar{top:56px}
+ /* beside the hosting badge (175 px wide, 16 px from the right), so the buttons at the foot of a dialog stay free */
+ .px:not(.menu){margin:8px auto auto 8px;max-width:calc(100vw - 215px);max-height:calc(100dvh - 16px)}.px>.body{padding:10px 18px 12px}.px>header{padding:8px 10px 6px 18px}.px>footer{padding:8px 14px}
+ .menu{margin:56px 8px auto auto;max-height:calc(100dvh - 56px - 64px)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<div id="start" hidden role="dialog" aria-label="เมนูเริ่มต้น"><div class="in"><div class="hd"><button class="round" id="startBack" hidden aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><div><h2><svg class="pxlogo"><use href="#pxlogo"/></svg><span>BOOTH DESIGN</span></h2><p class="sub"></p></div><button class="round" id="startClose" aria-label="ปิดเมนู"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="body"></div></div></div>
+<div id="previewBar" hidden><span></span><button id="keepWork">บันทึกเป็นสำเนา</button><button id="returnWork" class="ghost">กลับไปงานเดิม</button></div>
+<div id="measureBar" hidden role="status"><output></output><button id="measureAgain" class="ghost">วัดใหม่</button><button id="measureClose">ปิด</button></div>
+<div id="showBar" hidden><button id="showSpin" class="ghost"></button><button id="exitShow">ออกจากการนำเสนอ (Esc)</button></div>
+<button id="backup" hidden>บันทึกในเครื่องไม่ได้ · ดาวน์โหลดสำรอง (JSON)</button>
+<dialog class="px menu" id="actions" aria-label="เมนูงาน"><header><h2>เมนูงาน</h2><button class="x" aria-label="ปิด"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="body">
+<h3>งาน</h3><button id="projectB" data-ic="folder">งานของฉัน</button><button id="shareB" data-ic="link">แชร์ลิงก์</button>
+<h3>ตรวจและทำเอกสาร</h3><button id="checkWork" data-ic="check">ตรวจแบบ</button><button id="measure" data-ic="ruler">วัดระยะ 2 จุด</button><button id="boqB" data-ic="money">BOQ · ปริมาณและราคา</button><button id="exportView" class="exportPlan" disabled data-ic="file">ส่งออกแปลน PDF</button>
+<h3>ภาพ</h3><button id="envE" data-ic="eye">ซ่อนฉากห้าง</button><button id="show" data-ic="play">นำเสนอเต็มจอ</button><button id="shotB" data-ic="camera">บันทึกภาพ PNG</button><button id="aiB" data-ic="wand">เตรียมภาพสำหรับ AI</button></div></dialog>
+<dialog class="px" id="projects" aria-label="งานของฉัน"><header><h2>งานของฉัน</h2><button class="x" aria-label="ปิด"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="body">
+<label class="field"><span>ชื่องานที่เปิดอยู่</span><input type="text" id="projectName" maxlength="100"></label><p class="muted" id="savedAt"></p>
+<div class="grid"><button id="newProject" class="main">สร้างหรือเปิดแบบ</button><button id="copyProject">บันทึกเป็นสำเนา</button><button id="jsonOut">ส่งออก JSON</button><label class="btn file">นำเข้า JSON<input id="jsonIn" type="file" accept=".json,application/json"></label></div>
+<h3>งานที่บันทึกในเครื่องนี้</h3><button id="homeWork" class="ghost" hidden>กลับไปแบบ A–K ในเครื่องนี้</button><div id="recent"></div><p class="muted">งานเก็บในเบราว์เซอร์ของเครื่องนี้ ล้างข้อมูลเว็บแล้วจะหาย ส่งออก JSON ไว้เป็นสำรองหรือย้ายไปเครื่องอื่นได้</p></div></dialog>
+<dialog class="px" id="manual" aria-label="เตรียมภาพสำหรับ AI"><header><h2>เตรียมภาพสำหรับ AI</h2><button class="x" aria-label="ปิด"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="body">
+<p class="muted">ดาวน์โหลดภาพมุมที่เห็นอยู่ คัดลอกคำสั่ง แล้วนำไปแนบใน AI ที่ใช้เอง หน้านี้ไม่ส่งข้อมูลออกไปไหน</p>
+<label class="field"><span>คำสั่ง (แก้ได้)</span><textarea rows="6" id="promptText">ปรับภาพบูธ PIXELS ให้เหมือนภาพถ่ายในห้าง ใช้แสงนุ่มและวัสดุสมจริง คงมุมกล้อง ขนาด สัดส่วน รายละเอียดสินค้า ข้อความและโลโก้เดิมทุกจุด</textarea></label><p class="muted" id="copyNote" hidden role="status"></p></div>
+<footer><button id="saveView">1. ดาวน์โหลดภาพ</button><button id="copyPrompt">2. คัดลอกคำสั่ง</button><a class="btn main" target="_blank" rel="noopener noreferrer" href="https://gemini.google.com/">3. เปิด Gemini ↗</a></footer></dialog>
+<dialog class="px" id="audit" aria-label="ตรวจแบบ"><header><h2>ตรวจแบบ</h2><button class="x" aria-label="ปิด"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="body"></div></dialog>
+<dialog class="px wide" id="boq" aria-label="BOQ"><header><h2>BOQ · ปริมาณและราคา</h2><button class="x" aria-label="ปิด"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="body"></div><footer><span class="total"></span><button id="csv">ดาวน์โหลด CSV</button><button id="pdfBOQ" class="main">ทำ PDF</button></footer></dialog>
+<dialog class="px" id="exportDlg" aria-label="สรุปก่อนส่งออก"><header><h2>สรุปก่อนส่งออก PDF</h2><button class="x" aria-label="ปิด"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="body"></div><footer><button id="exportCheck">ดูจุดตรวจทั้งหมด</button><button id="makePDF" class="main">สร้าง PDF A3</button></footer></dialog>
+<script>
+// The page program could not start (no internet, blocked CDN): say so instead of a loading bar that never moves
+function loadFailed(text) {
+  var p = document.getElementById('pct'); if (!p || document.getElementById('load').dataset.ok || p.querySelector('button')) return;
+  p.textContent = text; var b = document.createElement('button'); b.textContent = 'ลองใหม่'; b.onclick = function () { location.reload(); }; p.appendChild(b);
+}
+setTimeout(function () { if (!window.boothStarted) loadFailed('โหลดโปรแกรมไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้ว '); }, 20000);
+</script>
+<script type="module" onerror="loadFailed('โหลดโปรแกรมไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้ว ')">
+import {preview,project,initProjects,activate,state,download} from './projects.js';
+import {$,el,icon,notice,askText,dialog} from './ui.js';
+import {setupStart} from './start.js';
+import {createDims,hasRuler} from './dims.js';
+import {booth,platformParts,levels,title,fmt} from './sizes.js';
+import {start} from './desk.js';
+
 import {setupExport} from './sheets.js';
 import {createEditor} from './editor.js';
 import * as THREE from 'three';
@@ -303,19 +517,24 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
-import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
-import {SVGLoader} from 'three/addons/loaders/SVGLoader.js';
+import {logoLoader,logoShapes,brandTeal} from './logo.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import {buildMall} from './mall-scene.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {CopyShader} from 'three/addons/shaders/CopyShader.js';
+import {buildMall,HALL,terrazzo} from './mall-scene.js';
+import {createWalker,EYE} from './walker.js';
+import {createCrowd} from './crowd.js';
+import {PRESETS,EMPTY,RANGE} from './presets.js';
+import {tickSignature,watchTicker} from './signature.js';
 import {buildFurniture} from './furniture.js';
 import {createStudio} from './studio.js';
 import {setupAIRender} from './ai-render.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const cv = document.getElementById('view');
-const mobile = matchMedia('(pointer:coarse)').matches;
+const mobile = innerWidth<760 || matchMedia('(pointer:coarse)').matches;
 
 // ---- share links: ?s=<deflate+base64url JSON {v,l,e,s}> carries one arranged layout (Claude) ----
 const b64u = {
@@ -340,8 +559,11 @@ function toast(msg, ms = 2600) {
   clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), ms);
 }
 
+globalThis.boothStarted = true;
+function retry(message){const pctEl=document.getElementById('pct');pctEl.textContent=message;const b=document.createElement('button');b.textContent='ลองใหม่';b.onclick=()=>location.reload();pctEl.append(b)}
+if(!cv.getContext('webgl2',{antialias:true,powerPreference:'high-performance'})&&!cv.getContext('webgl',{antialias:true})){retry('อุปกรณ์นี้เปิดภาพ 3 มิติไม่ได้ ลองเปิดการเร่งกราฟิกหรือใช้เบราว์เซอร์อื่น');throw Error('WebGL2')}
 const R = new THREE.WebGLRenderer({canvas:cv, antialias:true, powerPreference:'high-performance'});
-R.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.25 : 1.65));
+R.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 1.65));
 // AgX = the same film curve as the Blender renders: whites stay neutral instead of yellow-orange
 R.toneMapping = new URLSearchParams(location.search).has('aces') ? THREE.ACESFilmicToneMapping : THREE.AgXToneMapping;
 R.toneMappingExposure = R.toneMapping === THREE.AgXToneMapping ? 1.18 : 1.02;
@@ -352,7 +574,7 @@ R.outputColorSpace = THREE.SRGBColorSpace;
 
 const S = new THREE.Scene();
 const studioBackdrop = new THREE.Color(0x19191a);
-const mallBackdropColor = new THREE.Color(0x80766a);
+const mallBackdropColor = new THREE.Color(0xa8a199);
 S.background = mallBackdropColor;
 
 const C = new THREE.PerspectiveCamera(38, 1, 0.05, 65);
@@ -386,18 +608,13 @@ function tileTexture(name) {
 }
 
 const oakTex = tileTexture('oak_wood.jpg');
-const stoneTex = tileTexture('mall_stone.jpg');
-stoneTex.repeat.set(19, 19);
-const mall = buildMall(tileTexture('mall_stone.jpg'));
+const stoneTex = terrazzo(64);
+const mall = buildMall();
 globalThis.fitMall = b => { mall.userData.fitBooth?.(b); R.shadowMap.needsUpdate = true; };
 S.add(mall);
-const roof = mall.getObjectByName('Ceiling');
-function updateCeiling() {
-  const show = C.position.y < 4.25;
-  if (roof.visible !== show) {
-    roof.visible = show;
-    reflectionDirty = true;
-  }
+// ceiling, walls and columns of the hall step out of the way of the camera
+function updateCeiling(cam = C) {
+  if (mall.visible && mall.userData.clearView(cam.position, walker.on)) { reflectionDirty = true; forceDraw = true; }
 }
 
 const grainCanvas = document.createElement('canvas');
@@ -416,9 +633,9 @@ lacquerGrain.wrapS = lacquerGrain.wrapT = THREE.RepeatWrapping;
 lacquerGrain.repeat.set(2.5, 2.5);
 
 // A shallow planar reflection is mixed under the rough stone's lighting and texture.
-const floorGeo = new THREE.PlaneGeometry(36, 36);
+const floorGeo = new THREE.PlaneGeometry(64, 64);
 const mirror = new Reflector(floorGeo, {
-  textureWidth: 768, textureHeight: 768, color: 0x8b8276, multisample: 0
+  textureWidth: 768, textureHeight: 768, color: 0xa7a29a, multisample: 0
 });
 mirror.rotation.x = -Math.PI / 2;
 mirror.position.y = -0.004;
@@ -452,19 +669,16 @@ function reflectLayers() {
     const inBooth = Math.abs(c.x) < 1.45 && Math.abs(c.z) < 1.45;
     if (inBooth && reflectSphere.radius < 0.3) o.layers.disable(1); else o.layers.enable(1);
   });
+  for (const o of mall.userData.noMirror || []) o.traverse(m => m.layers.disable(1));
   reflectionDirty = true;
 }
 
-const floorMat = new THREE.MeshPhysicalMaterial({
-  color: 0xdad3c8,
+const floorMat = new THREE.MeshStandardMaterial({
+  color: 0xe6e2dc,
   map: stoneTex,
-  bumpMap: stoneTex,
-  bumpScale: 0.001,
-  roughness: 0.31,
-  clearcoat: 0.20,
-  clearcoatRoughness: 0.27,
+  roughness: 0.27,
   transparent: true,
-  opacity: 0.83,
+  opacity: 0.80,
   envMapIntensity: 0.60
 });
 const floor = new THREE.Mesh(floorGeo, floorMat);
@@ -490,11 +704,11 @@ S.add(hemi);
 area(0xfff3e6, 1.72, 3.8, 2.3, [1.1, 3.95, 1.5], [0, 0.7, 0]);
 area(0xf2f6ff, 0.78, 2.7, 1.5, [-3.3, 2.8, 2.1], [0, 1.3, -0.3]);
 area(0xffe0bd, 0.85, 3.0, 1.3, [-0.8, 3.72, -3.4], [0, 1, -1.1]);
-const key = new THREE.DirectionalLight(0xfff7eb, 0.94 * LIGHT_LIFT.key);
+const key = new THREE.DirectionalLight(0xfffaf2, 0.98 * LIGHT_LIFT.key);
 key.position.set(2.1, 5.4, 2.65);
 key.castShadow = true;
 key.shadow.mapSize.setScalar(mobile ? 512 : 1536);
-key.shadow.radius = mobile ? 3 : 8;
+key.shadow.radius = mobile ? 3 : 5;
 key.shadow.blurSamples = mobile ? 4 : 10;
 key.shadow.bias = 0.00015;
 key.shadow.normalBias = 0.008;
@@ -597,8 +811,8 @@ const screenMat = new THREE.MeshBasicMaterial({map: st, toneMapped: false});
 // ---- 6. Load Upgraded Blender Model (booth.glb) & Apply Physical Materials ----
 const pctEl = document.getElementById('pct'), bar = document.getElementById('prog');
 // real PIXELS products (built in blender/products/build_products.py from the product photos)
-const PRODUCTS = {};
-const prodReady = Promise.all(['dome', 'd5', 'ptz', 'bullet', 'dv02', 'd2', 'nvr', 'ptz2020', 'solar4g', 'macbook'].map(k => new Promise(res => new GLTFLoader().load(k==="macbook" ? "models/MacBook.glb" : `models/pixels-${k}.glb?v=1`, g => {
+const PRODUCTS = {}, lostModels = [];
+const prodReady = Promise.all(['dome', 'd5', 'ptz', 'bullet', 'dv02', 'd2', 'nvr', 'ptz2020', 'ptzwall', 'solar4g', 'macbook', 'mascot'].map(k => new Promise(res => new GLTFLoader().load(k==="macbook" ? "models/MacBook.glb" : `models/pixels-${k}.glb?v=1`, g => {
   g.scene.traverse(o => {
     if (!o.isMesh) return;
     o.castShadow = o.receiveShadow = true;
@@ -608,19 +822,14 @@ const prodReady = Promise.all(['dome', 'd5', 'ptz', 'bullet', 'dv02', 'd2', 'nvr
     if (m.map && m.transparent) { m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -4; m.polygonOffsetUnits = -4; o.castShadow = false; }
     if (/cover/i.test(n)) { m.depthWrite = false; o.castShadow = false; m.side = THREE.DoubleSide; }
     if (/LED blue/i.test(n)) m.toneMapped = false;
+    if (n === 'Mascot visor') { m.envMapIntensity = 0.32; m.roughness = 0.14; } else if (n === 'Mascot teal') { m.color.set('#009389'); m.envMapIntensity = 0.45; }   // the film curve pales strong colours
   });
+  const real = new THREE.Box3().setFromObject(g.scene).getSize(new THREE.Vector3()).toArray(); g.scene.traverse(o => { if (o.isMesh) o.userData.real = real; });   // the product's own size, whichever way it is turned later
   PRODUCTS[k] = g.scene; res();
-}, undefined, () => res()))));
+}, undefined, () => { lostModels.push(k); res(); }))));
 new GLTFLoader().load('booth.glb?v=3', gltf => Promise.all([prodReady, sharedReady]).then(([, shared]) => {
-  if (shared && LAYOUTS.some(l => l.id === shared.l)) {
-    try {
-      localStorage.setItem('pixels.studio.v2.' + shared.l, JSON.stringify(shared.e || []));
-      if (shared.s) localStorage.setItem('pixels.style.v1.' + shared.l, JSON.stringify(shared.s)); else localStorage.removeItem('pixels.style.v1.' + shared.l);
-    } catch (e) {}
-    layout = LAYOUTS.find(l => l.id === shared.l);
-    history.replaceState(null, '', location.pathname + '#' + layout.key);
-    setTimeout(() => toast('เปิดแบบ ' + layout.id + ' ที่แชร์มาแล้ว', 3200), 600);
-  }
+  preview(shared);
+  if (state.temporary) layout=LAYOUTS.find(l=>l.id===project.l)||LAYOUTS[0];
   const root = gltf.scene;
   root.updateMatrixWorld(true);
 
@@ -630,6 +839,8 @@ new GLTFLoader().load('booth.glb?v=3', gltf => Promise.all([prodReady, sharedRea
     o.receiveShadow = true;
     const m = o.material;
     const n = m.name || '';
+
+    if (/^PIXELS teal/.test(n)) o.material = brandTeal();   // the CI colour, exactly
 
     // Screen overlays (55" display & Zone 3 tablet)
     if (/^Screen/.test(n)) {
@@ -671,7 +882,7 @@ new GLTFLoader().load('booth.glb?v=3', gltf => Promise.all([prodReady, sharedRea
       o.material = new THREE.MeshPhysicalMaterial({
         color: 0xf4f4f2,
         bumpMap: lacquerGrain,
-        bumpScale: 0.00012,
+        bumpScale: 0.00009,
         roughness: 0.47,
         metalness: 0.0,
         clearcoat: 0.13,
@@ -829,13 +1040,14 @@ new GLTFLoader().load('booth.glb?v=3', gltf => Promise.all([prodReady, sharedRea
 
   S.add(root);
   afterBoothLoad(root);
-  if (new URLSearchParams(location.search).has('edit')) document.getElementById('arrange').click();
+  if (wantEdit) document.getElementById('arrange').click();
   [800, 2000, 4000].forEach(ms => setTimeout(() => { reflectionDirty = true; R.shadowMap.needsUpdate = true; }, ms)); // refresh the floor reflection once textures settle
-  try { if (!localStorage.getItem('pixels.coach.v1')) { const c = document.getElementById('coach'); c.hidden = false; setTimeout(() => { c.hidden = true; }, 15000); } } catch (e) {}
+  try { if (!localStorage.getItem('pixels.coach.v1') && !wantEdit) { const c = document.getElementById('coach'); c.hidden = false; setTimeout(() => { c.hidden = true; }, 15000); } } catch (e) {}
   R.shadowMap.needsUpdate = true;
   const ld = document.getElementById('load');
   ld.style.opacity = 0;
-  setTimeout(() => ld.remove(), 600);
+  ld.dataset.ok = '1'; setTimeout(() => ld.remove(), 600);
+  if (lostModels.length) dialog({title: 'โหลดโมเดลสินค้าไม่ครบ ' + lostModels.length + ' ชิ้น', body: [el('p', {text: 'แสดงรูปทรงอย่างง่ายแทนไว้ก่อน งานที่จัดไว้ยังอยู่ครบ'})], actions: [['ใช้ไปก่อน', false], ['ลองโหลดใหม่', true, 'main']]}).then(v => { if (v) location.reload(); });
 }), e => {
   if (e.total) {
     const p = Math.round(e.loaded / e.total * 100);
@@ -843,7 +1055,7 @@ new GLTFLoader().load('booth.glb?v=3', gltf => Promise.all([prodReady, sharedRea
     bar.style.width = p + '%';
   }
 }, () => {
-  pctEl.textContent = 'โหลดไม่สำเร็จ: กรุณาเปิดผ่าน ./serve.sh';
+  retry('โหลดโมเดลไม่ได้ ลองตรวจการเชื่อมต่อ')
 });
 
 // ---- 6b. Staff & retail props (stools, back cabinet, stock boxes, plant, brochure stand, bin) ----
@@ -1146,21 +1358,21 @@ function afterBoothLoad(root) {
   cyl(0.15, 0.15, 0.012, 0.566);
   cyl(0.055, 0.058, 0.80, 0.97);
   cyl(0.064, 0.064, 0.05, 1.395);
-  cyl(0.045, 0.045, 0.78, 1.81);
-  cyl(0.075, 0.075, 0.05, 2.225);
+  cyl(0.045, 0.045, 0.64, 1.74);   // the camera's top stays under 2,400 from the mall floor
+  cyl(0.075, 0.075, 0.05, 2.085);
   const demo = groupParts(root, /^(Demo cam 1) /)['Demo cam 1'];
-  if (demo) { const g = cloneCam(demo); g.position.set(0, 2.25, 0.02); pole.add(g); }
+  if (demo) { const g = cloneCam(demo); g.position.set(0, 2.11, 0.02); pole.add(g); }
   LAYER('เสากล้องเดโม่ (B)', [pole]);
   // big raised PIXELS logo on the counter front (version B only), extruded from the CI vectors
   root.traverse(o => { if (o.isMesh && /^(Front logo|Front tagline)/.test(nm(o))) smallLogo.push(o); });
   const lw = 1.20, s = lw / 1915, depth = 0.02;
   const bigLogo = new THREE.Group(); bigLogo.position.set(-lw / 2, 0.52 + (327 * s) / 2, 0.851); verB.add(bigLogo);
   const letterMat = new THREE.MeshPhysicalMaterial({color: 0x141518, roughness: 0.45, metalness: 0.1, clearcoat: 0.3, side: THREE.DoubleSide});
-  const dotMat = new THREE.MeshPhysicalMaterial({color: 0x00b5b8, roughness: 0.35, emissive: 0x00b5b8, emissiveIntensity: 0.15, side: THREE.DoubleSide});
-  const svgL = new SVGLoader();
+  const dotMat = brandTeal();
+  const svgL = logoLoader;
   [['assets/pixels-logo-letters.svg', letterMat], ['assets/pixels-logo-dot.svg', dotMat]].forEach(([url, mat]) => {
     svgL.load(url, data => {
-      data.paths.forEach(p => SVGLoader.createShapes(p).forEach(sh => {
+      data.paths.forEach(p => logoShapes(p).forEach(sh => {
         const geo = new THREE.ExtrudeGeometry(sh, {depth: depth / s, bevelEnabled: true, bevelThickness: 0.0015 / s, bevelSize: 0.0012 / s, bevelSegments: 2, curveSegments: 10});
         const m = new THREE.Mesh(geo, mat); m.scale.set(s, -s, s); m.castShadow = true; bigLogo.add(m);
       }));
@@ -1168,7 +1380,7 @@ function afterBoothLoad(root) {
   });
   // ---- which layout shows what ----
   const meshes = re => { const a = []; root.traverse(o => { if (o.isMesh && re.test(nm(o))) a.push(o); }); return a; };
-  IN(meshes(/^(Back wall|Side wall)/), 'ACDFG');
+  IN(meshes(/^(Back wall|Side wall)/), 'ACDFGX' + PRESETS.map(p => p.id).join(''));
   wallsMain.push(...meshes(/^(Back wall|Side wall)$/)); wallsMain.forEach(o => { o.userData.m0 = o.material; });
   headerLogo.push(...meshes(/^Header logo/)); IN(headerLogo, 'ACD');
   const hb = boundsOf(headerLogo), hc = hb.getCenter(new THREE.Vector3());
@@ -1181,21 +1393,27 @@ function afterBoothLoad(root) {
   PLACE.tv = tv; PLACE.oldCtr = oldCtr;
   PLACE.pole = pole;
   buildOldKit(root);
-  const catalog = buildFurniture({oakTex, screenMat});
+  const catalog = buildFurniture({oakTex, screenMat, mascot: PRODUCTS.mascot, products: PRODUCTS}); delete PRODUCTS.mascot;   // the mascot is decoration, not a product for sale
   S.add(catalog.root);
   studio = createStudio({scene:S, oakTex, walls:wallsMain, headerLogo, laminate:PLACE.laminate,
     invalidate() { reflectionDirty=true; R.shadowMap.needsUpdate=true; },
     onBefore(prev) { editor?.recordStyle(prev); },
-    onChange() { refreshVis(); editor?.refresh(); }});
+    onChange(what) {
+      refreshVis();
+      if (what?.wall) { const over = editor?.fitWall() || []; if (over.length) toast('ผนังช่วงตรงสั้นกว่าของที่แขวนอยู่: ' + over.join(', ') + ' · ลดรัศมีมุม หรือเพิ่มความยาวผนัง'); }
+      editor?.settleRoom();
+      editor?.refresh();
+    }});
   editor = createEditor({
-    scene:S, canvas:cv, perspective:C, controls:O, place:PLACE, layouts:LAYOUTS, setLayout,
+    scene:S, canvas:cv, perspective:C, controls:O, walker, place:PLACE, layouts:LAYOUTS, setLayout,
     assets:{cartParts,smallLogo,bigLogo,ctrMoves,counterWash,logoHalo,screenGlow,verA,
       meshes,nm,screenMat,wallParts,headerLogo,products:PRODUCTS,swap:SWAP,catalog:catalog.items,materials:catalog.materials,oakTex,thumb:requestThumb,
       studio, restyle() { refreshVis(); studio.render(); }},
     invalidate() { reflectionDirty=true; R.shadowMap.needsUpdate=true; },
     toggle(on, spatial) {
-      if (walk) { setWalk(false); setView(0); }
+      if (walker.on) { walker.leave(); if (on) setView(0); }
       const planOnly=on && !spatial;
+      if (on) dims.hide();
       if (on && goal) {
         C.position.copy(goal.p);
         O.target.copy(goal.t);
@@ -1211,18 +1429,18 @@ function afterBoothLoad(root) {
       S.background=planOnly ? new THREE.Color(0x28363b) : mallBackdrop ? mallBackdropColor : studioBackdrop;
       reflectionDirty=true;
       if (!on) {
-        DIMS.forEach(e=>{if(e.g){dimRoot.remove(e.g);e.g=null;}});
-        refreshDims();
+        dims.refresh(); buildLayerPanel(); renderPlan();
         reflectionDirty=true;
         R.shadowMap.needsUpdate=true;
       }
     }
   });
   globalThis.boothEditor = editor;   // for the smoke test / debugging
-  setupExport(()=>({layout,scene:S,renderer:R,hide:[mall,mirror,floor,editor.guides],items:editor.visibleItems()}));
-  setupDims(root);
-  buildLayerPanel();
-  setLayout(layout.id);
+  const pdf = setupExport();
+  start({editor,studio,dims,O,cv,setWalk,toast,frame:()=>setView(0),zoomTo,redraw:()=>{forceDraw=true;},
+    makePDF: r => pdf.open({...r,layout,scene:S,renderer:R,hide:[mall,mirror,floor,editor.guides]})});
+  dims.wire(S, () => { forceDraw = true; });
+  setLayout(layout.id); setView(0); if (goal) { C.position.copy(goal.p); O.target.copy(goal.t); goal = null; }
 }
 
 // ---- 6e. Old counter BL-02 from the 6×3 booth (1,400 × 550 × 850, rounded right end, oak slats, white sign panel with PIXELS logo) ----
@@ -1273,10 +1491,10 @@ function buildOldCounter() {
   // PIXELS logo (Plastwood, painted) from the CI vectors, 800 wide, centred on the panel
   const lw = 0.80, s = lw / 1915, lg = new THREE.Group(); lg.position.set(x0 + pw / 2 - lw / 2, H - TT - ph / 2 + (327 * s) / 2, fz + st + 0.008); g.add(lg);
   const letterMat = new THREE.MeshPhysicalMaterial({color: 0x3a3c41, roughness: 0.5, metalness: 0.05, clearcoat: 0.2, side: THREE.DoubleSide});
-  const dotMat = new THREE.MeshPhysicalMaterial({color: 0x00b5b8, roughness: 0.4, emissive: 0x00b5b8, emissiveIntensity: 0.12, side: THREE.DoubleSide});
-  const svgL = new SVGLoader();
+  const dotMat = brandTeal();
+  const svgL = logoLoader;
   [['assets/pixels-logo-letters.svg', letterMat], ['assets/pixels-logo-dot.svg', dotMat]].forEach(([url, mat]) => svgL.load(url, data => {
-    data.paths.forEach(p => SVGLoader.createShapes(p).forEach(sh => {
+    data.paths.forEach(p => logoShapes(p).forEach(sh => {
       const geo = new THREE.ExtrudeGeometry(sh, {depth: 0.01 / s, bevelEnabled: false, curveSegments: 10});
       const m = new THREE.Mesh(geo, mat); m.scale.set(s, -s, s); m.castShadow = true; lg.add(m);
     }));
@@ -1324,10 +1542,18 @@ const LAYOUTS = [
   {id: 'G', key: 'g', name: 'ซุ้มโค้ง LIVE · มีลูกเล่น', sub: 'ซุ้มโค้งมนเหมือนกรอบช่องมองกล้อง · ไฟ REC กะพริบ · กล้องยักษ์ส่ายมองทางเดิน · จุดยืนบนพื้นให้ลูกค้าเห็นตัวเองบนจอสด ๆ · ของน้อย โล่ง',
    reuse: ['เคาน์เตอร์ BL-02 + โลโก้', 'ทีวี 55" 1 เครื่อง (จอ LIVE)', 'กล้องจริง 1 ตัวเหนือจอ (ถ่ายลูกค้าขึ้นจอ)', 'พื้นลามิเนตลายไม้'],
    fresh: ['ซุ้มโค้งมน 2,760 × 2,400 ลึก 240 พ่นขาว + เส้นเทอร์ควอยซ์', 'กล้องยักษ์จำลอง (โฟม/ไฟเบอร์) + มอเตอร์ส่ายช้า ๆ', 'ไฟ REC / LIVE กะพริบ + ไฟ LED ใต้คานซุ้ม', 'กรอบไฟมุมจอแบบช่องมองกล้อง', 'ป้ายวงกลมจุดเด่น Ø320 × 3', 'สติกเกอร์พื้น "ยืนตรงนี้" Ø700', 'ผนังตัว L สูง 2.4 ม.'], ctr: [0.45, 0.60],
-   place: {oldCtr: [0.45, 0.60], stool1: [0.15, 0.04, 0.1], stool2: [0.78, 0.04, -0.2], brochure: [-1.0, 0.92, 0.35], bin: [1.16, -0.42], plant: [1.15, -1.08]}}
+   place: {oldCtr: [0.45, 0.60], stool1: [0.15, 0.04, 0.1], stool2: [0.78, 0.04, -0.2], brochure: [-1.0, 0.92, 0.35], bin: [1.16, -0.42], plant: [1.15, -1.08]}},
+  // H–K: built from library pieces (presets.js)
+  ...PRESETS.map(p => ({...p, place: {}})),
+  // the empty booth behind "สร้างบูธเอง": only the raised floor and the walls picked in the start menu
+  {id: 'X', key: 'x', name: 'ออกแบบเอง', sub: 'เริ่มจากพื้นที่ว่าง วางของจากคลังทีละชิ้น', reuse: [], fresh: [], place: {}}
 ];
+const hasBlank = () => !!project.layouts.X;
 const _h = location.hash.slice(1).toLowerCase();
-let layout = LAYOUTS.find(l => l.key === _h) || {'a-old': LAYOUTS[2], 'b-old': LAYOUTS[4]}[_h] || LAYOUTS[0];
+let layout = LAYOUTS.find(l => l.key === _h) || {'a-old': LAYOUTS[2], 'b-old': LAYOUTS[4]}[_h] || LAYOUTS.find(l => l.id === project.l) || LAYOUTS[0];
+if (layout.id === 'X' && !hasBlank()) layout = LAYOUTS[0];
+let wantEdit = new URLSearchParams(location.search).has('edit');
+if (wantEdit) { const u = new URL(location.href); u.searchParams.delete('edit'); try { history.replaceState(null, '', u); } catch {} }   // a reload should not force edit mode
 function inLayout(o) { for (let p = o; p; p = p.parent) { const on = REG.get(p); if (on && !on.includes(layout.id)) return false; } return true; }
 function applyLayoutPlacement() {
   const P = layout.place;
@@ -1346,7 +1572,7 @@ function applyLayoutPlacement() {
   // header logo: 1,500 (new) or the old 2,100 dicut, centred over the LIVE DEMO bay in C
   const k = layout.id === 'C' ? 1.4 : 1, cx = layout.id === 'C' ? -0.21 : null;
   headerLogo.forEach(o => {
-    const c0 = o.userData.c0, c = new THREE.Vector3(cx == null ? c0.x : cx, c0.y - (k - 1) * 0.05, c0.z);
+    const c0 = o.userData.c0, c = new THREE.Vector3(cx == null ? c0.x : cx, c0.y + (k - 1) * 0.05, c0.z)   /* clears the top row of cameras in C */;
     o.position.copy(o.userData.p0).sub(c0).multiplyScalar(k).add(c); o.scale.copy(o.userData.s0).multiplyScalar(k);
   });
 }
@@ -1357,35 +1583,52 @@ function refreshVis() {
   reflectionDirty = true;
   applyLayoutPlacement();
 
-  LAYERS.forEach(L => L.objs.forEach(o => { o.userData.lh = L.hidden; }));
-  REG.forEach((on, o) => { o.visible = on.includes(layout.id) && !o.userData.lh; });
-  LAYERS.forEach(L => L.objs.forEach(o => { if (!REG.has(o)) o.visible = !L.hidden; }));
+  REG.forEach((on, o) => { o.visible = on.includes(layout.id); });
+  LAYERS.forEach(L => L.objs.forEach(o => { if (!REG.has(o)) o.visible = !EMPTY(layout.id); }));
   counterWash.visible = layout.id === 'A' || layout.id === 'B';
   logoHalo.visible = screenGlow.visible = layout.id === 'A';
-  studio?.apply(layout);
+  const prevSize=globalThis.boothSize;studio?.apply(layout);
   fitShadow();
   studio?.render();
   editor?.load(layout);
+  if(studio){editor?.fitWall(true);if(editor)activate(layout.id);dims.refresh();if(!editor?.active){buildLayerPanel();renderPlan()}}
   reflectLayers();
+  if(prevSize && (prevSize.W!==boothSize.W||prevSize.D!==boothSize.D)){
+    if(editor?.active)editor.fitAll();else setView(0)
+  }
 }
+// the design card: what the layout is meant to be, and the sizes of what is on screen now
+let planOpen = false;
 function renderPlan() {
-  const el = document.getElementById('plan'); if (!el) return;
-  const li = a => a.map(t => `<li>${t}</li>`).join('');
-  el.innerHTML = `<div class="tabs" role="group" aria-label="เลือกแบบบูธ">${LAYOUTS.map(l => `<button data-lay="${l.id}" aria-pressed="${l === layout}" aria-label="แบบ ${l.id} ${l.name}">${l.id}</button>`).join('')}</div>` +
-    `<h2>แบบ ${layout.id} · ${layout.name}</h2><p>${layout.sub}</p>` +
-    (layout.reuse.length ? `<h3>ใช้ของจากบูธเดิม (${layout.reuse.length} รายการ)</h3><ul>${li(layout.reuse)}</ul>` : '') +
-    `<h3 class="new">ต้องทำใหม่</h3><ul>${li(layout.fresh)}</ul>`;
+  const box = $('#plan'), b = booth(), items = editor?.visibleItems() || [], top = Math.max(b.h, ...items.map(i => levels(i)[1])), own = layout.id === 'X';
+  const changed = editor && !own && (editor.exportState().length || !studio.isDefault(layout.id)), li = a => el('ul', {}, a.map(t => el('li', {text: t})));
+  box.classList.toggle('mini', !planOpen);
+  box.replaceChildren(
+    el('button', {class: 'panelX', 'aria-label': 'ปิด', onclick: () => togglePlan(false)}, icon('close')),
+    el('div', {class: 'tabs', role: 'group', 'aria-label': 'เลือกแบบบูธ'}, LAYOUTS.filter(l => l.id !== 'X' || hasBlank()).map(l => el('button', {'data-lay': l.id, 'aria-pressed': String(l === layout), 'aria-label': l.id === 'X' ? 'ออกแบบเอง' : 'แบบ ' + l.id + ' ' + l.name, text: l.id === 'X' ? 'เอง' : l.id}))),
+    el('h2', {text: own ? 'ออกแบบเอง · ' + project.name : `แบบ ${layout.id} · ${layout.name}`}),
+    el('button', {class: 'more', 'aria-expanded': String(planOpen), onclick: () => { planOpen = !planOpen; renderPlan(); }}, planOpen ? 'ย่อรายละเอียด' : 'รายละเอียด', icon(planOpen ? 'up' : 'down', 15)),
+    el('div', {class: 'facts', text: `พื้นที่เช่า ${fmt(b.W)} × ${fmt(b.D)} · พื้นยก ${fmt(b.w)} × ${fmt(b.d)} · สูงสุด ${fmt(top)} มม.`}),
+    changed ? el('p', {class: 'edited', text: 'แบบนี้ถูกปรับแล้ว รายการด้านล่างคือแบบตั้งต้น ของจริงดูใน BOQ'}) : '',
+    el('p', {text: layout.sub}),
+    ...(layout.reuse.length ? [el('h3', {text: `ใช้ของจากบูธเดิม (${layout.reuse.length} รายการ)`}), li(layout.reuse)] : []),
+    ...(layout.fresh.length ? [el('h3', {class: 'new', text: 'ต้องทำใหม่'}), li(layout.fresh)] : []));
 }
-document.getElementById('plan').addEventListener('click', e => { const b = e.target.closest('[data-lay]'); if (b) setLayout(b.dataset.lay); });
+$('#plan').addEventListener('click', e => { const b = e.target.closest('[data-lay]'); if (b) setLayout(b.dataset.lay); });
+function togglePlan(on) { if (on) toggleLayers(false); $('#plan').hidden = !on; $('#planB')?.setAttribute('aria-pressed', String(on)); }
+function toggleLayers(on) { if (on) { togglePlan(false); buildLayerPanel(); } $('#layers')?.classList.toggle('on', on); $('#layB')?.setAttribute('aria-pressed', String(on)); }
 function setLayout(id) {
-  layout = LAYOUTS.find(l => l.id === id) || LAYOUTS[0];
-  DIMS.forEach(e => { if (e.g) { dimRoot.remove(e.g); e.g = null; } }); // dimensions rebuild at the new positions
-  refreshVis(); refreshDims(); renderPlan();
-  if (document.getElementById('layers')) buildLayerPanel();
+  layout = LAYOUTS.find(l => l.id === id && (id !== 'X' || hasBlank())) || LAYOUTS[0];
+  if (studio) refreshVis(); else renderPlan();
+  if (studio && !editor.active && currentView != null) setView(currentView);
   try { history.replaceState(null, '', '#' + layout.key); } catch (e) {}
 }
+// jump to a layout of the open work, also while the models are still loading
+function goTo(l, edit) { if (editor?.active) $('#done').click(); currentView = 0; setLayout(l); if (edit) { if (studio) $('#arrange').click(); else wantEdit = true; } }
+addEventListener('hashchange', () => { const l = LAYOUTS.find(l => l.key === location.hash.slice(1).toLowerCase()); if (l && l !== layout && !editor?.active) setLayout(l.id); });
 renderPlan();
 if (matchMedia('(max-width:1060px)').matches) document.getElementById('plan').hidden = true;
+for (const b of document.querySelectorAll('[data-ic]')) b.prepend(icon(b.dataset.ic, 17));
 
 // ---- 6g. Old booth kit: BL-01 cabinet, palms, slat panels, wall TVs and cameras, dicut lettering, laminate floor ----
 function buildOldKit(root) {
@@ -1570,10 +1813,10 @@ function buildOldKit(root) {
   const lw = 2.10, ls = lw / 1915, lx = -lw / 2, ly = 2.08 + (327 * ls) / 2, lz = WZ + 0.03;
   const lg = new THREE.Group(); lg.position.set(lx, ly, lz); lgF.add(lg);
   const letterW = pm({color: 0xf4f3ef, roughness: 0.45, clearcoat: 0.3, emissive: 0xffffff, emissiveIntensity: 0.06, side: THREE.DoubleSide});
-  const dotT = pm({color: 0x00b5b8, roughness: 0.35, emissive: 0x00b5b8, emissiveIntensity: 0.55, side: THREE.DoubleSide});
-  const svgL = new SVGLoader();
+  const dotT = brandTeal();
+  const svgL = logoLoader;
   [['assets/pixels-logo-letters.svg', letterW], ['assets/pixels-logo-dot.svg', dotT]].forEach(([url, mat]) => svgL.load(url, data => {
-    data.paths.forEach(pth => SVGLoader.createShapes(pth).forEach(shp => {
+    data.paths.forEach(pth => logoShapes(pth).forEach(shp => {
       const geo = new THREE.ExtrudeGeometry(shp, {depth: 0.02 / ls, bevelEnabled: true, bevelThickness: 0.0015 / ls, bevelSize: 0.0012 / ls, bevelSegments: 2, curveSegments: 10});
       const m = new THREE.Mesh(geo, mat); m.scale.set(ls, -ls, ls); m.castShadow = true; lg.add(m);
     }));
@@ -1585,18 +1828,15 @@ function buildOldKit(root) {
   halo.position.set(0, 2.08, WZ + 0.002); lgF.add(halo);
   const drawHalo = () => {
     const g = hc.getContext('2d'); g.clearRect(0, 0, 2048, 640);
-    const imgs = ['assets/pixels-logo-letters.svg', 'assets/pixels-logo-dot.svg'].map(u => { const im = new Image(); im.src = u; return im; });
-    Promise.all(imgs.map(im => im.decode().catch(() => null))).then(() => {
-      const ox = (2048 - 1915) / 2, oy = (640 - 327) / 2;
-      [[28, 'rgba(255,240,215,0.9)'], [10, 'rgba(255,248,235,0.9)']].forEach(([b]) => {
-        g.save(); g.filter = `blur(${b}px)`; imgs.forEach((im, i) => { if (im.complete && im.naturalWidth) g.drawImage(im, ox, oy, 1915, 327); }); g.restore();
-      });
-      // tint: warm white for the letters, teal for the dot
-      g.globalCompositeOperation = 'source-in'; const gr = g.createLinearGradient(0, 0, 2048, 0);
-      gr.addColorStop(0, 'rgba(0,200,204,0.85)'); gr.addColorStop(0.09, 'rgba(0,200,204,0.85)'); gr.addColorStop(0.13, 'rgba(255,236,205,0.75)'); gr.addColorStop(1, 'rgba(255,236,205,0.75)');
-      g.fillStyle = gr; g.fillRect(0, 0, 2048, 640); g.globalCompositeOperation = 'source-over';
-      haloTex.needsUpdate = true;
-    });
+    const ox = (2048 - 1915) / 2, oy = (640 - 327) / 2, outline = [...document.querySelectorAll('#pxlogo path')].map(p => new Path2D(p.getAttribute('d')));
+    for (const b of [28, 10]) {
+      g.save(); g.filter = `blur(${b}px)`; g.fillStyle = '#000'; g.translate(ox, oy + 327); g.scale(0.1, -0.1); outline.forEach(p => g.fill(p)); g.restore();
+    }
+    // tint: warm white for the letters, teal for the dot
+    g.globalCompositeOperation = 'source-in'; const gr = g.createLinearGradient(0, 0, 2048, 0);
+    gr.addColorStop(0, 'rgba(0,200,204,0.85)'); gr.addColorStop(0.09, 'rgba(0,200,204,0.85)'); gr.addColorStop(0.13, 'rgba(255,236,205,0.75)'); gr.addColorStop(1, 'rgba(255,236,205,0.75)');
+    g.fillStyle = gr; g.fillRect(0, 0, 2048, 640); g.globalCompositeOperation = 'source-over';
+    haloTex.needsUpdate = true;
   };
   drawHalo();
   IN([lgF], 'F'); LAYER('ตัวอักษรไดคัท (ของเดิม)', [lgF]);
@@ -1627,7 +1867,7 @@ function buildOldKit(root) {
   // small reversed logo on the front beam
   const sl = new THREE.Group(), sw2 = 0.50, ss = sw2 / 1915; sl.position.set(-sw2 / 2, BT + 0.06 + (327 * ss) / 2, pz + 0.041); portal.add(sl);
   [['assets/pixels-logo-letters.svg', letterW], ['assets/pixels-logo-dot.svg', dotT]].forEach(([url, mat]) => svgL.load(url, data => {
-    data.paths.forEach(pth => SVGLoader.createShapes(pth).forEach(shp => { const m = new THREE.Mesh(new THREE.ShapeGeometry(shp, 8), mat); m.scale.set(ss, -ss, ss); sl.add(m); }));
+    data.paths.forEach(pth => logoShapes(pth).forEach(shp => { const m = new THREE.Mesh(new THREE.ShapeGeometry(shp, 8), mat); m.scale.set(ss, -ss, ss); sl.add(m); }));
   }));
   IN([portal], 'F'); LAYER('ซุ้มเฟรมไฟ (F)', [portal]);
   // full-depth oak slats on the side wall (old 500 panel + new) with a demo camera aimed at the counter
@@ -1654,22 +1894,24 @@ function buildOldKit(root) {
   const recOn = new THREE.Color(0x00b5b8).multiplyScalar(2.4), recOff = new THREE.Color(0x0a3a3b);
   const recMat = new THREE.MeshBasicMaterial({color: recOn.clone(), toneMapped: false});
   ANIM.push(t => recMat.color.copy(Math.floor(t / 650) % 2 ? recOff : recOn));
-  // pan / tilt cameras (PTZ2020, Solar 4G): every copy in the scene sweeps slowly, each on its own phase
-  let rotors = [], rotorScan = -1e9; const rest = new Map();   // rest pose per part name (same for every copy)
+  // pan / tilt cameras (PTZ, PTZ2020, Solar 4G): every copy in the scene sweeps slowly, each on its own phase
+  let rotors = [], tickers = [], rotorScan = -1e9; const rest = new Map();   // rest pose per part name (same for every copy)
   const AX_Y = new THREE.Vector3(0, 1, 0), AX_X = new THREE.Vector3(1, 0, 0), qd = new THREE.Quaternion();
   const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
   ANIM.push(t => {
     if (t - rotorScan > 1000) {
-      rotorScan = t; rotors = [];
-      S.traverse(o => { const m = /^(PTZ2020|Solar4G)_(pan|tilt)$/.exec(o.name); if (m) { if (!rest.has(o.name)) rest.set(o.name, o.quaternion.clone()); rotors.push([o, m[2] === 'pan']); } });
+      rotorScan = t; rotors = []; tickers = [];
+      S.traverse(o => { if (o.name === 'Ticker face') tickers.push(o); const m = /^(PTZ2020|PTZWall|Solar4G)_(pan|tilt)$/.exec(o.name); if (m) { if (!rest.has(o.name)) rest.set(o.name, o.quaternion.clone()); rotors.push([o, m[2] === 'pan']); } });
     }
+    activeMotors = rotors.some(([o]) => shown(o)); tickerOn = tickers.some(shown);
     for (const [o, pan] of rotors) {
       if (!shown(o)) continue;
       const ph = (o.parent?.parent?.id || o.id) * 1.7;
-      qd.setFromAxisAngle(pan ? AX_Y : AX_X, pan ? 0.75 * Math.sin(t * 0.00035 + ph) : 0.14 * Math.sin(t * 0.00052 + ph));
+      qd.setFromAxisAngle(pan ? AX_Y : AX_X, pan ? 0.75 * Math.sin(t * 0.00035 + ph) : (o.userData.nod ?? 1) * 0.14 * Math.sin(t * 0.00052 + ph) + (o.userData.down || 0));
       o.quaternion.copy(rest.get(o.name)).multiply(qd);
     }
   });
+  watchTicker(() => tickerOn); ANIM.push(tickSignature);   // the running LED sign moves only while one is in view
   const uShape = (xo, H, xi, Hi, Ro, Ri) => {
     const sh = new THREE.Shape();
     sh.moveTo(-xo, 0); sh.lineTo(-xo, H - Ro); sh.absarc(-xo + Ro, H - Ro, Ro, Math.PI, Math.PI / 2, true);
@@ -1689,9 +1931,9 @@ function buildOldKit(root) {
   // logo on the front of the top beam, REC light on its left
   const gw = 1.0, gs = gw / 1915, gy = PH + AH - 0.17;
   const lgG = new THREE.Group(); lgG.position.set(-gw / 2, gy + (327 * gs) / 2, AZ + AD); archG.add(lgG);
-  const letG = pm({color: 0x3a3c41, roughness: 0.5, side: THREE.DoubleSide}), dotG = pm({color: 0x00b5b8, roughness: 0.4, emissive: 0x00b5b8, emissiveIntensity: 0.3, side: THREE.DoubleSide});
+  const letG = pm({color: 0x3a3c41, roughness: 0.5, side: THREE.DoubleSide}), dotG = brandTeal();
   [['assets/pixels-logo-letters.svg', letG], ['assets/pixels-logo-dot.svg', dotG]].forEach(([url, mat]) => svgL.load(url, data => {
-    data.paths.forEach(pth => SVGLoader.createShapes(pth).forEach(shp => {
+    data.paths.forEach(pth => logoShapes(pth).forEach(shp => {
       const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shp, {depth: 0.015 / gs, bevelEnabled: false, curveSegments: 10}), mat); m.scale.set(gs, -gs, gs); m.castShadow = true; lgG.add(m);
     }));
   }));
@@ -1781,126 +2023,59 @@ function buildOldKit(root) {
   fl.rotation.x = -Math.PI / 2; fl.position.y = PH + 0.0008; fl.receiveShadow = true; kit.add(fl);
   PLACE.laminate=fl; IN([fl], 'CDEFG'); LAYER('พื้นลามิเนต (ของเดิม)', [fl]);
 }
+// "เฟอร์นิเจอร์ · ขนาด": every piece on screen, alike ones in one row. Eye = show / hide (kept with the work, so the PDF and
+// the BOQ follow), ruler = dimension lines.
+const eyeOn = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const eyeOff = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17.9 17.9A10.5 10.5 0 0 1 12 19C5 19 1 12 1 12a18.6 18.6 0 0 1 5.1-5.9M9.9 5.2A9.6 9.6 0 0 1 12 5c7 0 11 7 11 7a18.5 18.5 0 0 1-2.2 3.2M1 1l22 22"/></svg>';
+const dims = createDims({editor: () => editor, camera: () => C, canvas: cv});
+{ const p = document.createElement('div'); p.id = 'layers'; p.setAttribute('role', 'region'); p.setAttribute('aria-label', 'เฟอร์นิเจอร์และขนาด'); document.body.append(p); }
 function buildLayerPanel() {
-  const eyeOn = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-  const eyeOff = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17.9 17.9A10.5 10.5 0 0 1 12 19C5 19 1 12 1 12a18.6 18.6 0 0 1 5.1-5.9M9.9 5.2A9.6 9.6 0 0 1 12 5c7 0 11 7 11 7a18.5 18.5 0 0 1-2.2 3.2M1 1l22 22"/></svg>';
-  let p = document.getElementById('layers');
-  if (!p) {
-    const st = document.createElement('style');
-    st.textContent = '#layers{position:fixed;right:16px;top:64px;width:min(260px,calc(100vw - 32px));max-height:calc(100vh - 160px);overflow:auto;padding:8px;border-radius:14px;background:rgba(14,17,26,.78);backdrop-filter:blur(10px);color:#eef1f8;z-index:4;display:none;font:14px/1.4 "IBM Plex Sans Thai",system-ui,sans-serif}#layers.on{display:block}#layers h3{margin:4px 8px 6px;font-size:13px;font-weight:600;opacity:.7}#layers .row{display:flex;align-items:center;gap:2px}#layers button{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}#layers .row>button:first-child{flex:1}#layers .rul{flex:none;width:44px;justify-content:center}#layers .rul[aria-pressed=true]{color:#6fe3e5;opacity:1}#layers .all{width:100%;margin-top:6px;border:1px solid rgba(255,255,255,.18)}#layers .rul[aria-pressed=false]{opacity:.45}#layers button:hover{background:rgba(255,255,255,.08)}#layers button[aria-pressed=false]{opacity:.45}#layers button:focus-visible{outline:2px solid #6fe3e5}';
-    document.head.appendChild(st);
-    p = document.createElement('div'); p.id = 'layers'; document.body.appendChild(p);
-    p.addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.l != null) { const L = LAYERS[+b.dataset.l]; L.hidden = !L.hidden; refreshVis(); }
-      else if (b.dataset.d != null) { const D = DIMS[+b.dataset.d]; D.on = !D.on; }
-      else if (b.dataset.all != null) { const on = !DIMS.every(d => d.on); DIMS.forEach(d => d.on = on); }
-      refreshDims(); buildLayerPanel();
-    });
+  const p = $('#layers'); if (!editor || !p) return;
+  const b = booth(), parts = platformParts(), rows = new Map(), at = p.scrollTop;
+  for (const i of editor.allItems()) {
+    if (i.removed || !i.hidden && !editor.visible(i)) continue;
+    const name = title(i).replace(/ · [\d–]+$/, '').replace(/^(เก้าอี้|ปาล์ม|ชั้นกล้อง|โบรชัวร์|กล้อง .*?) \d+(–\d+)?$/, '$1'), key = i.group + '|' + name;
+    if (!rows.has(key)) rows.set(key, {name, group: i.group, list: []}); rows.get(key).list.push(i);
   }
-  const ruler = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg>';
-  const dimIdx = name => DIMS.findIndex(d => d.name === name || d.layer === name && !LAYERS.some(l => l.name === d.name));
-  const rulerBtn = (i, label) => i < 0 || !DIMS[i].objs.some(inLayout) ? '' : `<button class="rul" data-d="${i}" aria-pressed="${DIMS[i].on}" aria-label="ขนาด ${label}" title="แสดงขนาด">${ruler}</button>`;
-  const layerRows = LAYERS.map((L, i) => {
-    if (!L.objs.some(inLayout)) return '';
-    const ds = DIMS.map((d, k) => d.layer === L.name ? k : -1).filter(k => k >= 0);
-    return `<div class="row"><button data-l="${i}" aria-pressed="${!L.hidden}">${L.hidden ? eyeOff : eyeOn}<span>${L.name}</span></button>${ds.map(k => rulerBtn(k, DIMS[k].name)).join('')}</div>`;
-  }).join('');
-  const structRows = DIMS.map((d, k) => LAYERS.some(l => l.name === d.layer) || !d.objs.some(inLayout) ? '' : `<div class="row"><button disabled style="cursor:default;opacity:.85">${ruler}<span>${d.name}</span></button>${rulerBtn(k, d.name)}</div>`).join('');
-  p.innerHTML = '<h3>เฟอร์นิเจอร์ · ตา = แสดง/ซ่อน · ไม้บรรทัด = ขนาด (มม.)</h3>' + layerRows + '<h3 style="margin-top:10px">โครงสร้าง</h3>' + structRows + `<button class="all" data-all="1">${DIMS.every(d => d.on) ? 'ซ่อนขนาดทั้งหมด' : 'แสดงขนาดทั้งหมด'}</button>`;
-}
-
-// ---- 6d. Dimension annotations (mm), toggled per item ----
-const DIMS = [];
-const dimScene = new THREE.Scene();
-const dimRoot = new THREE.Group(); dimRoot.name = 'Dimensions'; dimScene.add(dimRoot);
-const dimLineMat = new THREE.LineBasicMaterial({color: 0x19d3d6, depthTest: false, transparent: true, toneMapped: false});
-function dimLabel(text, sub) {
-  const c = document.createElement('canvas'), g = c.getContext('2d');
-  const f1 = '600 44px "IBM Plex Sans Thai", "Space Grotesk", sans-serif', f2 = '400 32px "IBM Plex Sans Thai", sans-serif';
-  g.font = f1; let w = g.measureText(text).width; if (sub) { g.font = f2; w = Math.max(w, g.measureText(sub).width); }
-  c.width = Math.ceil(w + 40); c.height = sub ? 116 : 68;
-  g.fillStyle = 'rgba(0,150,153,.94)'; g.beginPath(); g.roundRect ? g.roundRect(0, 0, c.width, c.height, 16) : g.rect(0, 0, c.width, c.height); g.fill();
-  g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.textAlign = 'center';
-  g.font = f1; g.fillText(text, c.width / 2, sub ? 36 : c.height / 2 + 2);
-  if (sub) { g.font = f2; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(sub, c.width / 2, 84); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: t, depthTest: false, transparent: true, toneMapped: false}));
-  const h = sub ? 0.12 : 0.072; sp.scale.set(h * c.width / c.height, h, 1); sp.renderOrder = 20; return sp;
-}
-function dimLine(g, a, b, tick) {
-  const pts = [a, b];
-  const geo = new THREE.BufferGeometry().setFromPoints(pts);
-  const l = new THREE.Line(geo, dimLineMat); l.renderOrder = 19; g.add(l);
-  [a, b].forEach(p => { const t = new THREE.Line(new THREE.BufferGeometry().setFromPoints([p.clone().sub(tick), p.clone().add(tick)]), dimLineMat); t.renderOrder = 19; g.add(t); });
-}
-function buildDim(e) {
-  const box = new THREE.Box3(); e.objs.forEach(o => box.expandByObject(o));
-  if (box.isEmpty()) return null;
-  const g = new THREE.Group(), mn = box.min, mx = box.max, off = 0.08, y0 = mn.y + 0.004;
-  const V = (x, y, z) => new THREE.Vector3(x, y, z);
-  if (e.spec.w) { const z = mx.z + off; dimLine(g, V(mn.x, y0, z), V(mx.x, y0, z), V(0, 0, 0.03)); const l = dimLabel(e.spec.w); l.position.set((mn.x + mx.x) / 2, y0 + 0.04, z); g.add(l); }
-  if (e.spec.d) { const x = mx.x + off; dimLine(g, V(x, y0, mn.z), V(x, y0, mx.z), V(0.03, 0, 0)); const l = dimLabel(e.spec.d); l.position.set(x, y0 + 0.04, (mn.z + mx.z) / 2); g.add(l); }
-  if (e.spec.h) { const x = mx.x + off, z = mx.z + off; dimLine(g, V(x, mn.y, z), V(x, mx.y, z), V(0.03, 0, 0)); const l = dimLabel(e.spec.h); l.position.set(x + 0.02, (mn.y + mx.y) / 2, z); g.add(l); }
-  const card = dimLabel(e.name, e.spec.note || ''); card.position.set((mn.x + mx.x) / 2, mx.y + 0.11, (mn.z + mx.z) / 2); g.add(card);
-  return g;
-}
-function DIM(name, objs, spec, ver, mode) { if (objs && objs.length) DIMS.push({name, objs, spec, ver, mode, on: false, g: null}); }
-function refreshDims() {
-  DIMS.forEach(e => {
-    const L = LAYERS.find(l => l.name === e.layer);
-    const show = e.on && e.objs.some(o=>o.visible && inLayout(o)) && !(L && L.hidden);
-    if (show && !e.g) { e.g = buildDim(e); if (e.g) dimRoot.add(e.g); }
-    if (e.g) e.g.visible = show;
-  });
-}
-function setupDims(root) {
-  const byName = re => { const a = []; root.traverse(o => { if (o.isMesh && re.test(nm(o))) a.push(o); }); return a; };
-  const lay = n => (LAYERS.find(l => l.name === n) || {objs: []}).objs;
-  DIM('พื้นยก', byName(/^Platform$/), {w: '2,800', d: '2,800', h: '40', note: 'พื้นยก มม.'});
-  DIM('เคาน์เตอร์ล้อเลื่อน', byName(/^(Cart body|Oak top)$/), {w: '2,040', d: '1,040', h: '960', note: 'สูงจากพื้นห้าง · ล้อ 75 มม.'});
-  DIM('เคาน์เตอร์เก่า BL-02', lay('เคาน์เตอร์เก่า BL-02'), {w: '1,400', d: '550', h: '850', note: 'ของเดิมบูธ 6×3 · สูง 890 จากพื้นห้าง'});
-  DIM('ผนังหลัง', byName(/^Back wall$/), {w: '2,800', h: '2,400', note: 'หนา 80 · สูงจากพื้นห้าง'});
-  DIM('ผนังข้าง', byName(/^Side wall$/), {d: '1,100', h: '2,400', note: 'หนา 80'});
-  DIM('ตู้ BL-01 (ของเดิม)', [PLACE.bl01], {w: '2,100', d: '450', h: '800', note: 'บานหน้าสีขาว 4 บาน · ไฟ LED ใต้ตู้'});
-  DIM('ต้นปาล์ม (ของเดิม)', [PLACE.palm1], {h: '1,600', note: 'กระถางเทา Ø300 สูง 400'});
-  DIM('ระแนงไม้ติดผนัง (C)', lay('ระแนงไม้ (ของเดิม)').filter(o => o !== PLACE.totem && o !== PLACE.slatF), {w: '500', h: '2,360', note: 'ไม้ 50 มม. เว้นร่อง · ตัดจาก 2,700'});
-  DIM('เสาระแนงตั้งพื้น (E)', [PLACE.totem], {w: '560', h: '2,240', note: 'ฐาน 560×360 · กล้องเดโม่สูง 2,020'});
-  DIM('ซุ้มเฟรมไฟ (F)', [PLACE.portal], {w: '2,800', d: '2,800', h: '2,400', note: 'อะลูมิเนียม 80×80 · สูงจากพื้นห้าง'});
-  DIM('วิดีโอวอลล์ (F)', [PLACE.videoWall], {w: '2,560', h: '800', note: '55" × 2 · กึ่งกลางสูง 1,420 · กรอบไฟ'});
-  DIM('โลโก้ไฟออกหลัง (F)', [PLACE.logoF], {w: '2,100', note: 'ไดคัทเดิม พ่นขาว · กึ่งกลางสูง 2,080'});
-  DIM('ซุ้มโค้ง (G)', [PLACE.gArch], {w: '2,760', d: '240', h: '2,400', note: 'โค้งมุม R450 · เสา 180 · ใต้คาน 2,040'});
-  DIM('กล้องยักษ์ (G)', [PLACE.gCam], {note: 'กล้องจำลองขยาย ×1.6 · แขวนใต้คาน · ส่ายช้า ๆ'});
-  DIM('ป้ายวงกลม (G)', [PLACE.gBadges], {w: 'Ø320', note: '3 ชิ้น · หนา 30'});
-  DIM('สติกเกอร์พื้น (G)', [PLACE.gSpot], {w: 'Ø700', note: 'สติกเกอร์พื้นกันลื่น'});
-  DIM('แผงผนังกล้อง (A)', byName(/^Camera wall panel$/), {w: '1,240', h: '1,040', note: 'ขอบล่างสูง 860'}, 'A');
-  DIM('จอทีวี (A)', byName(/^Screen bezel/), {w: '1,232', h: '710', note: '55 นิ้ว · กึ่งกลางสูง 1,450'}, 'A');
-  DIM('ขาตั้งทีวี', [PLACE.tv], {w: '800', h: '1,810', note: 'ฐาน 800×600 · ล้อเบรก 75 มม.'});
-  DIM('แท่นโชว์กล้อง', lay('แท่นโชว์กล้อง').filter(o => o.parent === props && o.geometry && o.geometry.type === 'BoxGeometry'), {w: '880', note: 'แท่น 240×240 สูง 60 / 100 / 140 · แท่นกลม Ø200×200'});
-  DIM('เก้าอี้พนักงาน', lay('เก้าอี้พนักงาน'), {h: '680', note: 'เบาะ Ø390 · สูงเบาะ 650–700'});
-  DIM('ต้นไม้', lay('ต้นไม้'), {h: '950', note: 'กระถาง Ø260 สูง 360'});
-  DIM('ชั้นโบรชัวร์', lay('ชั้นโบรชัวร์'), {h: '1,200', note: 'ฐาน 300×300 · A4 3 ช่อง'});
-  DIM('ถังขยะ', lay('ถังขยะ'), {h: '340', note: 'Ø240 · 15 ลิตร'});
-  DIM('เสากล้องเดโม่ (B)', lay('เสากล้องเดโม่ (B)'), {h: '2,350', note: 'ตู้ฐาน 420×420×500 · สูงจากพื้นห้าง'}, 'B');
-  DIM('ไฟ LED ผนังกล้อง (A)', lay('ไฟ LED ผนังกล้อง (A)'), {w: '1,180', note: 'LED 24V 3000K ซ่อนใต้ขอบ'}, 'A');
-  DIMS.forEach(e => { e.layer = ({'จอทีวี (A)': 'จอทีวี', 'ขาตั้งทีวี': 'จอทีวี', 'แผงผนังกล้อง (A)': 'ผนังโชว์กล้อง (A)', 'ระแนงไม้ติดผนัง (C)': 'ระแนงไม้ (ของเดิม)', 'เสาระแนงตั้งพื้น (E)': 'ระแนงไม้ (ของเดิม)', 'ซุ้มเฟรมไฟ (F)': 'ซุ้มเฟรมไฟ (F)', 'วิดีโอวอลล์ (F)': 'จอทีวี', 'โลโก้ไฟออกหลัง (F)': 'ตัวอักษรไดคัท (ของเดิม)'})[e.name] || e.name; });
+  const groups = [...new Set(['โครงสร้าง', 'เฟอร์นิเจอร์', 'ของติดผนัง', 'ของบนโต๊ะ', ...[...rows.values()].map(r => r.group)])], svg = (html, attrs) => { const n = el('button', attrs); n.innerHTML = html; return n; };
+  const rulers = [...rows.values()].flatMap(r => r.list).filter(i => hasRuler(i) && !i.hidden && Math.max(i.w, i.d, i.h) > .8).map(i => i.id), hidden = [...rows.values()].flatMap(r => r.list).filter(i => i.hidden).map(i => i.id);
+  p.replaceChildren(el('button', {class: 'panelX', 'aria-label': 'ปิด', onclick: () => toggleLayers(false)}, icon('close')),
+    el('div', {class: 'facts'}, `พื้นที่เช่า ${fmt(b.W)} × ${fmt(b.D)} มม. (${+b.area.toFixed(2)} ตร.ม.)`, el('br'), `พื้นยก ${fmt(b.w)} × ${fmt(b.d)} × ${fmt(b.h)} มม. (${b.floorArea.toFixed(2)} ตร.ม.)`,
+      ...(parts.length > 1 ? parts.flatMap(q => [el('br'), `· ${q.name} ${fmt(q.w)} × ${fmt(q.d)} = ${q.area.toFixed(2)} ตร.ม.`]) : [])),
+    el('button', {class: 'all', onclick() { dims.toggle(rulers); buildLayerPanel(); }, text: rulers.length && rulers.every(id => dims.on.has(id)) ? 'ซ่อนขนาดทั้งหมด' : 'แสดงขนาดทุกชิ้นหลัก'}),
+    hidden.length ? el('button', {class: 'all', onclick() { editor.setHidden(hidden, false); after(); }, text: 'แสดงของที่ซ่อนไว้ (' + hidden.length + ')'}) : '',
+    ...groups.flatMap(g => { const list = [...rows.values()].filter(r => r.group === g); return !list.length ? [] : [el('h3', {text: g}), ...list.map(r => {
+      const off = r.list.every(i => i.hidden), ids = r.list.map(i => i.id), can = r.list.filter(hasRuler).map(i => i.id), eye = svg((off ? eyeOff : eyeOn) + '<span></span>', {'aria-pressed': String(!off), title: off ? 'แสดง' : 'ซ่อน', onclick() { editor.setHidden(ids, !off); after(); }});
+      eye.querySelector('span').textContent = r.name + (r.list.length > 1 ? ' × ' + r.list.length : '');
+      return el('div', {class: 'row'}, eye, can.length && !off ? svg('<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg>', {class: 'rul', 'aria-pressed': String(can.every(id => dims.on.has(id))), 'aria-label': 'ขนาด ' + r.name, title: 'แสดงขนาด', onclick() { dims.toggle(can); buildLayerPanel(); }}) : '');
+    })]; }));
+  p.scrollTop = at;
+  function after() { dims.refresh(); reflectionDirty = true; R.shadowMap.needsUpdate = true; forceDraw = true; buildLayerPanel(); renderPlan(); }
 }
 // ---- 7. Post-Processing (GTAO Contact Shadows + Optical Bloom + ACES Output) ----
 // The composer's buffers carry a depth texture so GTAO can reuse the main pass's depth (normals rebuilt
 // from depth) instead of drawing the whole scene a second time just for AO. (Claude)
-const composerTarget = new THREE.WebGLRenderTarget(innerWidth * R.getPixelRatio(), innerHeight * R.getPixelRatio(), {type: THREE.HalfFloatType});
-composerTarget.depthTexture = new THREE.DepthTexture(composerTarget.width, composerTarget.height);
-const composer = new EffectComposer(R, composerTarget);
+const composer = new EffectComposer(R, new THREE.WebGLRenderTarget(innerWidth * R.getPixelRatio(), innerHeight * R.getPixelRatio(), {type: THREE.HalfFloatType, depthBuffer: false}));
 composer.setPixelRatio(R.getPixelRatio());
-composer.addPass(new RenderPass(S, C));
+// the scene is drawn into its own 4x multisampled buffer (smooth edges); the full-screen passes work on the plain ones
+const sceneTarget = new THREE.WebGLRenderTarget(4, 4, {type: THREE.HalfFloatType, samples: 4});
+sceneTarget.depthTexture = new THREE.DepthTexture(4, 4);
+const scenePass = new ShaderPass(CopyShader); scenePass.needsSwap = false;
+const copyRender = scenePass.render.bind(scenePass);
+scenePass.setSize = (w, h) => sceneTarget.setSize(w, h);
+scenePass.render = (renderer, writeBuffer, readBuffer, ...rest) => {
+  renderer.setRenderTarget(sceneTarget); renderer.clear(); renderer.render(S, C);
+  copyRender(renderer, readBuffer, sceneTarget, ...rest);
+};
+composer.addPass(scenePass);
 
 const ao = new GTAOPass(S, C, innerWidth, innerHeight);
 // AO at 60% resolution: it was half the frame time at full size; contact shadows are soft, so it looks the same
-const AO_SCALE = 0.6, aoSetSize = ao.setSize.bind(ao);
+const AO_SCALE = mobile ? .5 : .7, aoSetSize = ao.setSize.bind(ao);
 ao.setSize = (w, h) => aoSetSize(Math.max(1, Math.round(w * AO_SCALE)), Math.max(1, Math.round(h * AO_SCALE)));
 const aoRender = ao.render.bind(ao);
 ao.render = (renderer, writeBuffer, readBuffer, ...rest) => {
-  const depth = readBuffer.depthTexture;
+  const depth = sceneTarget.depthTexture;
   if (depth && ao.depthTexture !== depth) {
     ao.setGBuffer(depth);
     ao.gtaoMaterial.needsUpdate = ao.pdMaterial.needsUpdate = true;
@@ -1908,7 +2083,7 @@ ao.render = (renderer, writeBuffer, readBuffer, ...rest) => {
   return aoRender(renderer, writeBuffer, readBuffer, ...rest);
 };
 ao.output = GTAOPass.OUTPUT.Default;
-ao.updateGtaoMaterial({radius: 0.23, distanceExponent: 1.45, thickness: 0.36, scale: 0.9});
+ao.updateGtaoMaterial({radius: 0.23, distanceExponent: 1.45, thickness: 0.36, scale: 0.82});
 composer.addPass(ao);
 
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.105, 0.35, 1.08);
@@ -1931,34 +2106,46 @@ const views = [
 
 const barEl = document.getElementById('bar');
 barEl.innerHTML =
-  views.map((v, i) => `<button data-v="${i}" aria-pressed="${i == 0}">${v[0]}</button>`).join('') +
-  '<span class="sep"></span>' +
-  '<button id="walkB" aria-pressed="false">เดินดู</button>' +
-  '<button id="envB" aria-pressed="true">ฉากห้าง</button>' +
-  `<button id="hqB" aria-pressed="${hq}">คุณภาพสูง</button>` +
-  '<span class="sep"></span>' +
-  `<button id="planB" aria-pressed="${!document.getElementById('plan').hidden}">แบบบูธ A–G</button>` +
-  '<button id="layB" aria-pressed="false">เฟอร์นิเจอร์ · ขนาด</button>';
+  '<div class="views" id="views">' + views.map((v, i) => `<button data-v="${i}" aria-pressed="${i == 0}">${v[0]}</button>`).join('') +
+  '<span class="sep"></span><button id="walkB" aria-pressed="false">เดินดู</button><button id="envB" aria-pressed="true">ฉากห้าง</button>' +
+  `<button id="hqB" aria-pressed="${hq}">คุณภาพสูง</button></div><span class="sep"></span>` +
+  `<button id="planB" aria-pressed="${!document.getElementById('plan').hidden}">แบบบูธ ${RANGE}</button>` +
+  '<button id="layB" aria-pressed="false">เฟอร์นิเจอร์ · ขนาด</button><button id="viewsB" aria-expanded="false" aria-controls="views">มุมมอง</button>';
+$('#viewsB').append(icon('up', 15));
+const openViews = on => { $('#views').classList.toggle('open', on); $('#viewsB').setAttribute('aria-expanded', String(on)); };
+addEventListener('pointerdown', e => { if (!e.target.closest('#bar')) openViews(false); }, true);
 
-let goal = null, walk = false, yaw = 0, pitch = 0;
+let goal = null, currentView = 0;
 const keys = {};
 
+function setBackdrop(on) {
+  mallBackdrop = on; mall.visible = on; crowdUI(); storefrontLight.visible = on; S.background = on ? mallBackdropColor : studioBackdrop;
+  $('#envB').setAttribute('aria-pressed', String(on)); $('#envE').lastChild.textContent = on ? 'ซ่อนฉากห้าง' : 'แสดงฉากห้าง'; reflectionDirty = forceDraw = true;
+}
+$('#envE').onclick = () => setBackdrop(!mallBackdrop);
 function setView(i) {
-  const v = views[i];
+  const v = views[i], bs = globalThis.boothSize || {W: 3, D: 3};
+  currentView = i;
   goal = {p: new THREE.Vector3(...v[1]), t: new THREE.Vector3(...v[2])};
-  if (i === 2 && layout.ctr) { const d = new THREE.Vector3(layout.ctr[0] - OLD0.x, -0.07, layout.ctr[1] - OLD0.z + OLD_DZ); goal.p.add(d); goal.t.add(d); }
-  // bigger booth (style panel): wide views step back and aim at the middle of the whole booth
-  const bs = globalThis.boothSize;
-  if (bs && (bs.W > 3 || bs.D > 3) && i < 2) {
-    const f = 0.55 + 0.45 * Math.max(bs.W, bs.D) / 3, d = goal.p.clone().sub(goal.t).multiplyScalar(f);
-    goal.t.add(new THREE.Vector3((bs.W - 3) / 2, 0, (bs.D - 3) / 2)); goal.p.copy(goal.t).add(d);
-    // stay inside the hall: whatever is cut off sideways is won back by rising
-    const px = THREE.MathUtils.clamp(goal.p.x, -14.6, 14.6), pz = THREE.MathUtils.clamp(goal.p.z, -7, 13.3);
-    const lost = Math.hypot(goal.p.x - px, goal.p.z - pz); goal.p.x = px; goal.p.z = pz; goal.p.y = Math.min(14, goal.p.y + lost * 0.8);
+  if (i >= 2 && layout.ctr) { const d = i === 2 ? new THREE.Vector3(layout.ctr[0] - OLD0.x, -0.07, layout.ctr[1] - OLD0.z + OLD_DZ) : new THREE.Vector3(); goal.p.add(d); goal.t.add(d); }
+  // the two wide views always hold the whole booth, whatever its size and the shape of the screen
+  if (i < 2) {
+    const mid = new THREE.Vector3((bs.W - 3) / 2, 0, (bs.D - 3) / 2), d = goal.p.clone().sub(goal.t), corners = [], probe = C.clone(), q = new THREE.Vector3(); probe.fov = walker.fov0;
+    goal.t.add(mid);
+    for (const x of [-1.45, bs.W - 1.55]) for (const y of [0, 2.4]) for (const z of [-1.45, bs.D - 1.55]) corners.push(new THREE.Vector3(x, y, z));
+    const low = innerHeight < 520 ? -.62 : innerWidth < 760 ? -.66 : -.86, high = innerWidth < 760 && innerHeight >= 520 ? .74 : .93;
+    for (let f = 1; f < 9; f *= 1.05) {
+      const p = goal.t.clone().addScaledVector(d, f), px = THREE.MathUtils.clamp(p.x, HALL.minX + .8, HALL.maxX - .8), pz = THREE.MathUtils.clamp(p.z, HALL.minZ + .8, HALL.maxZ - .8);
+      p.y = Math.min(22, p.y + Math.hypot(p.x - px, p.z - pz) * 1.1); p.x = px; p.z = pz;   // stay inside the hall: what is cut off sideways is won back by rising
+      goal.p.copy(p); probe.position.copy(p); probe.lookAt(goal.t); probe.updateMatrixWorld(); probe.updateProjectionMatrix();
+      if (corners.every(c => { q.copy(c).project(probe); return Math.abs(q.x) < .97 && q.y > low && q.y < high; })) break;
+    }
   }
-  O.maxDistance = Math.max(11.5, (bs ? Math.max(bs.W, bs.D) : 3) * 1.6 + 4);
+  O.maxDistance = Math.max(11.5, Math.max(bs.W, bs.D) * 1.6 + 4, goal.p.distanceTo(goal.t) * 1.25);
   barEl.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v == i));
 }
+// fly to one spot (an aisle that is too narrow, a point in a list)
+function zoomTo([x, z]) { if (editor.active) $('#done').click(); setWalk(false); currentView = null; goal = {t: new THREE.Vector3(x, .5, z), p: new THREE.Vector3(x + .7, 3.1, z + 1.9)}; barEl.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', 'false')); }
 
 // the key light's shadow area follows the booth size (3 × 3 keeps the original framing)
 function fitShadow() {
@@ -1970,49 +2157,57 @@ function fitShadow() {
   R.shadowMap.needsUpdate = true;
 }
 
-function setWalk(on) {
-  walk = on;
-  O.enabled = !on;
-  cv.classList.toggle('walk', on);
-  document.getElementById('walkB').setAttribute('aria-pressed', on);
-  document.getElementById('pad').classList.toggle('on', on && mobile);
-  document.getElementById('hint').classList.toggle('on', on && !mobile);
-  if (on) {
-    goal = null;
-    if (C.position.y > 2.2 || C.position.length() > 6.5) C.position.set(0.3, 1.6, 2.6);
-    C.position.y = 1.6;
-    const d = new THREE.Vector3();
-    C.getWorldDirection(d);
-    yaw = Math.atan2(-d.x, -d.z);
-    pitch = 0;
-    barEl.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', false));
-  } else {
-    const d = new THREE.Vector3();
-    C.getWorldDirection(d);
-    O.target.copy(C.position).addScaledVector(d, 2.2);
-  }
+// Walking: see walker.js. In the normal view it starts at eye level in front of the booth, while arranging from where the camera is.
+function walkStart() {
+  const b = globalThis.boothBounds || {minX: -1.4, maxX: 1.4, minZ: -1.4, maxZ: 1.4}, cx = (b.minX + b.maxX) / 2, cz = (b.minZ + b.maxZ) / 2, far = Math.hypot(C.position.x - cx, C.position.z - cz) > 5 + Math.max(b.maxX - cx, b.maxZ - cz) - 1.4;
+  return C.position.y > 2.2 || far ? {from: new THREE.Vector3(cx + .3, EYE, b.maxZ + 1.25), face: 0, flat: true} : {from: new THREE.Vector3(C.position.x, EYE, C.position.z), flat: true};
 }
+const walker = createWalker({camera: C, canvas: cv, hall: HALL,
+  solids: () => [...(editor?.barriers() || []), ...mall.userData.solids()],
+  signature: () => (editor?.barrierKey() || '') + mall.visible + JSON.stringify(globalThis.boothBounds || 0),
+  allow: (e, on) => editor?.active ? editor.mayWalk(e) : !!editor && !document.querySelector('dialog[open]') && $('#start').hidden && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && (on || /Key[WASD]/.test(e.code)),
+  where: () => editor?.active ? {} : walkStart(),
+  sticky: () => !editor || editor.mayHide(),
+  onEnter() { O.enabled = false; O.autoRotate = false; goal = null; currentView = null; walkUI(); },
+  onLeave(dir) { O.enabled = true; if (dir.y > -.03) { dir.y = -.03; dir.normalize(); } O.target.copy(C.position).addScaledVector(dir, 2.2); walkUI(); editor?.onWalk(); },
+  onLock() { walkUI(); editor?.onWalk(); }
+});
+// visitors strolling by, only while you walk through the hall (made the first time they are needed)
+let crowd;
+function crowdUI() {
+  const on = walker.on && !editor?.active && mall.visible;
+  if (on && !crowd) {
+    crowd = createCrowd({count: mobile ? 7 : 12, bounds: () => globalThis.boothBounds || {minX: -1.4, maxX: 1.4, minZ: -1.4, maxZ: 1.4}, solids: mall.userData.solids, hall: HALL, camera: C});
+    crowd.group.traverse(o => o.layers.set(0)); S.add(crowd.group); globalThis.boothCrowd = crowd;   // not in the floor's mirror: that picture is not redrawn while you stand still
+  }
+  if (crowd && crowd.on !== on) { crowd.show(on); forceDraw = true; }
+}
+function walkUI() {
+  const on = walker.on, arranging = editor?.active;
+  crowdUI();
+  cv.classList.toggle('walk', on && !arranging); $('#walkB').setAttribute('aria-pressed', on);
+  $('#pad').classList.toggle('on', on && mobile && !arranging); $('#hint').classList.toggle('on', on && !mobile);
+  if (on) barEl.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', false));
+  $('#hint span').innerHTML = walker.locked ? '<b>W A S D</b> เดิน · <b>เมาส์</b> หันมอง · <b>Space</b> ลอยขึ้น · <b>' + (arranging ? 'C' : 'Shift') + '</b> ลง · ' + (arranging ? '<b>คลิกค้าง</b> ย้ายของ · ' : 'กด <b>W</b> สองครั้ง วิ่ง · ') + '<b>Esc</b> คืนเมาส์' : walker.refused ? '<b>W A S D</b> เดิน · <b>ลากเมาส์</b> หันมอง · <b>Space</b> ลอยขึ้น · <b>' + (arranging ? 'C' : 'Shift') + '</b> ลง' : 'กำลังเดินอยู่ · กด <b>W A S D</b> เดินต่อ · ลากเพื่อหันมอง';
+}
+function setWalk(on) { if (on !== walker.on) { if (on) { walker.enter(walkStart()); walker.lock(); } else walker.leave(); } }
 
 barEl.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
+  if (b.id === 'viewsB') { openViews(!$('#views').classList.contains('open')); return; }
+  if (b.closest('#views')) openViews(false);
   if (b.dataset.v != null) {
-    if (walk) setWalk(false);
+    setWalk(false);
     setView(+b.dataset.v);
   } else if (b.id === 'walkB') {
-    setWalk(!walk);
+    setWalk(!walker.on);
   } else if (b.id === 'envB') {
-    mallBackdrop = !mallBackdrop;
-    b.setAttribute('aria-pressed', mallBackdrop);
-    mall.visible = mallBackdrop;
-    storefrontLight.visible = mallBackdrop;
-    reflectionDirty = true;
-    S.background = mallBackdrop ? mallBackdropColor : studioBackdrop;
+    setBackdrop(!mallBackdrop);
   } else if (b.id === 'layB') {
-    if (typeof buildLayerPanel === 'function') buildLayerPanel();
-    const p = document.getElementById('layers'); if (p) { p.classList.toggle('on'); b.setAttribute('aria-pressed', p.classList.contains('on')); }
+    toggleLayers(!$('#layers').classList.contains('on'));
   } else if (b.id === 'planB') {
-    const pl = document.getElementById('plan'); pl.hidden = !pl.hidden; b.setAttribute('aria-pressed', !pl.hidden);
+    togglePlan($('#plan').hidden);
   } else if (b.id === 'hqB') {
     hq = !hq;
     ao.enabled = hq;
@@ -2021,41 +2216,30 @@ barEl.addEventListener('click', e => {
   }
 });
 
-O.addEventListener('start', () => { goal = null; });
+O.addEventListener('start', () => { goal = null; currentView = null; });
 addEventListener('keydown', e => {
-  if(editor?.active) return;
-  keys[e.code] = true;
-  if (!walk && /Key[WASD]|Arrow/.test(e.code) && document.activeElement.tagName !== 'BUTTON') setWalk(true);
+  if(editor?.active||document.querySelector('dialog[open]')||!$('#start').hidden||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+  if (e.key === 'Escape' && walker.on && !walker.locked && performance.now() - walker.freed > 300) return setWalk(false);
+  if (walker.on || !/^Arrow/.test(e.code) || e.metaKey || e.ctrlKey || e.altKey) return;
+  keys[e.code] = true; goal = null; if (!document.activeElement.closest('#plan,#layers')) e.preventDefault();   // turns the view; walking is in walker.js
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 
-let drag = null;
-cv.addEventListener('pointerdown', e => {
-  if (!walk) return;
-  drag = {x: e.clientX, y: e.clientY};
-  cv.setPointerCapture(e.pointerId);
-});
-cv.addEventListener('pointermove', e => {
-  if (!walk || !drag) return;
-  yaw -= (e.clientX - drag.x) * 0.004;
-  pitch = Math.max(-1.2, Math.min(1.2, pitch - (e.clientY - drag.y) * 0.004));
-  drag = {x: e.clientX, y: e.clientY};
-});
-cv.addEventListener('pointerup', () => { drag = null; });
-
-const pad = {};
+cv.addEventListener('pointerdown', e => { if (walker.on && !editor?.active) { walker.hold(e); walker.lock(); } });
 document.querySelectorAll('.pad button').forEach(b => {
   const k = b.dataset.k;
-  b.addEventListener('pointerdown', e => { pad[k] = true; e.preventDefault(); });
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => { pad[k] = false; }));
+  b.addEventListener('pointerdown', e => { walker.pad[k] = true; e.preventDefault(); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => { walker.pad[k] = false; }));
 });
+$('#hint button').onclick = () => setWalk(false);
 
 C.position.set(...views[0][1]);
 O.target.set(...views[0][2]);
 
 function syncReflectionSize() {
   reflectionDirty = true;
-  const scale = hq ? 0.50 : 0.32;
+  const scale = hq ? 0.42 : 0.32;
   mirror.getRenderTarget().setSize(
     Math.max(1, Math.round(innerWidth * scale)),
     Math.max(1, Math.round(innerHeight * scale))
@@ -2071,7 +2255,10 @@ function size() {
   C.fov = Math.min(73, Math.max(38, 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(20)) / C.aspect) * 180 / Math.PI));
   C.updateProjectionMatrix();
 }
-addEventListener('resize', size);
+addEventListener('resize', () => {
+  size(); if (innerWidth < 1060 && innerWidth !== size.w) togglePlan(false); size.w = innerWidth; forceDraw = true;
+  if (editor && !editor.active && !walker.on && currentView != null) setView(currentView);   // turned phone or new window size: the booth stays whole
+});
 size();
 
 // ---- studio UI: share link, screenshot, style panel, first-visit hint (Claude) ----
@@ -2079,29 +2266,49 @@ async function shareLink() {
   if (!editor || !studio) return;
   const id = layout.id, e = editor.exportState(), st = studio.isDefault(id) ? undefined : studio.get(id);
   let url = location.origin + location.pathname + '#' + layout.key;
-  if (e.length || st) url = location.origin + location.pathname + '?s=' + await packShare({v: 1, l: id, e, s: st}) + '#' + layout.key;
+  url = location.origin + location.pathname + '?s=' + await packShare({v: 1, l: id, e, s: st}) + '#' + layout.key;
   try { await navigator.clipboard.writeText(url); toast((e.length || st ? 'คัดลอกลิงก์แบบ ' + id + ' ที่จัดไว้แล้ว' : 'คัดลอกลิงก์แบบ ' + id + ' แล้ว') + ' · วางส่งให้คนอื่นเปิดดูได้เลย', 3600); }
-  catch (err) { prompt('คัดลอกลิงก์นี้', url); }
+  catch (err) { await dialog({title: 'คัดลอกลิงก์นี้', body: [el('p', {class: 'muted', text: 'เบราว์เซอร์ไม่ให้คัดลอกอัตโนมัติ แตะในช่องแล้วคัดลอกเอง'}), el('input', {type: 'text', readonly: true, value: url, onfocus: e => e.target.select()})], actions: [['ปิด', true, 'main']]}); }
 }
 document.getElementById('shareB').onclick = shareLink;
-document.getElementById('shareE').onclick = shareLink;
-// the current view as a PNG blob, editor guides hidden (📷 บันทึกภาพ and ✨ ภาพสมจริง AI)
-function grabView() {
-  const g = editor?.guides, was = g?.visible;
-  if (g) g.visible = false;
-  if (editor?.active) R.render(S, editor.camera);
-  else { composer.render(); if (dimRoot.children.length) { R.autoClear = false; R.clearDepth(); R.render(dimScene, C); R.autoClear = true; } }
-  const p = new Promise(ok => cv.toBlob(ok, 'image/png'));   // toBlob copies the drawing buffer right away
-  if (g) g.visible = was;
-  return p;
+// the current view as a PNG blob, editor guides hidden (📷 บันทึกภาพ and เตรียมภาพสำหรับ AI)
+let capturing=false;
+async function grabView(){
+ capturing=true;
+ const g=editor?.guides, was=g?.visible, inEdit=!!editor?.active, cam=inEdit?editor.camera:C, gl=R.getContext(), ratio=R.getPixelRatio(), aoWas=[ao.enabled,ao.blendIntensity];
+ const long=Math.max(innerWidth,innerHeight); let made=null, cap=0;
+ toast('กำลังสร้างภาพ…',8000); await new Promise(r=>setTimeout(r,60));
+ try{
+  if(g)g.visible=false;
+  // 4K on the long side, whatever the screen; the same light passes as the page. Not enough memory: step down and say so
+  for(cap of [3840,2560,1920]){
+   try{
+    if(cap>gl.getParameter(gl.MAX_RENDERBUFFER_SIZE))continue;
+    while(gl.getError()!==gl.NO_ERROR);
+    const f=cap/long,w=Math.round(innerWidth*f),h=Math.round(innerHeight*f);
+    R.setDrawingBufferSize(w,h,1);
+    if(inEdit||cap===1920)R.render(S,cam);   // 1920 = the light way, for little memory
+    else{ao.enabled=true;ao.blendIntensity=1;composer.setPixelRatio(1);composer.setSize(w,h);composer.render()}
+    if(gl.getError()!==gl.NO_ERROR||gl.isContextLost())continue;
+    made=await new Promise(resolve=>cv.toBlob(resolve,'image/png'));
+    if(made)break;
+   }catch(e){console.warn('picture at',cap,e)}
+  }
+ }finally{
+  [ao.enabled,ao.blendIntensity]=aoWas;
+  R.setPixelRatio(ratio);composer.setPixelRatio(ratio);size();
+  if(g)g.visible=was;capturing=false;forceDraw=true
+ }
+ if(!made){notice('บันทึกภาพไม่ได้','หน่วยความจำของเครื่องไม่พอ ลองปิดแท็บอื่นแล้วกดอีกครั้ง');return null}
+ grabView.size=cap;return made
 }
 document.getElementById('shotB').onclick = async () => {
-  const b = await grabView();
-  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'PIXELS-booth-' + layout.id + '.png'; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('บันทึกภาพแล้ว');
+  const b = await grabView(); if (!b) return;
+  download(b, 'PIXELS-booth-' + layout.id + '.png');
+  toast(grabView.size < 3840 ? 'บันทึกภาพแล้ว ลดเหลือ ' + grabView.size.toLocaleString('en-US') + ' พิกเซล เพราะหน่วยความจำไม่พอ' : 'บันทึกภาพ 4K แล้ว', 4000);
 };
 const aiRender = setupAIRender({grab: grabView, name: () => 'PIXELS-booth-' + layout.id, toast});
-document.getElementById('aiB').onclick = document.getElementById('aiE').onclick = () => aiRender.open();
+document.getElementById('aiB').onclick = () => aiRender.open();
 const stylePanel = document.getElementById('stylePanel');
 document.getElementById('styleBtn').onclick = () => { stylePanel.hidden = !stylePanel.hidden; document.getElementById('library').hidden = true; studio?.render(); };
 document.getElementById('catalog').addEventListener('click', () => { stylePanel.hidden = true; });
@@ -2177,13 +2384,14 @@ const lastCamPos = new THREE.Vector3(), lastCamQuat = new THREE.Quaternion();
 ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown', 'keyup', 'touchmove', 'input', 'change', 'click']
   .forEach(ev => addEventListener(ev, () => { lastInput = performance.now(); }, {capture: true, passive: true}));
 let gFrame = 0, forceDraw = false;
+let activeMotors=false, tickerOn=false;
 let camMovedNow = false, lastMove = -Infinity, aoFadeFrom = 0;
 function needsDraw(t, cam) {
   const moved = !cam.position.equals(lastCamPos) || !cam.quaternion.equals(lastCamQuat);
-  camMovedNow = moved || !!goal || walk;
+  camMovedNow = moved || !!goal || walker.busy;
   const aoSettling = hq && (!ao.enabled || ao.blendIntensity < 1);
-  const busy = forceDraw || camMovedNow || aoSettling || ANIM.length || t - lastInput < 900 || R.shadowMap.needsUpdate || reflectionDirty;
-  if (!busy && t - lastDraw < 120) return false;
+  const busy = forceDraw || camMovedNow || (aoSettling&&!editor?.active) || layout.id==='G' || activeMotors || O.autoRotate || t - lastInput < 900 || R.shadowMap.needsUpdate || reflectionDirty;
+  if (!busy && t - lastDraw < (crowd?.on ? 30 : tickerOn ? 60 : 120)) return false;
   lastCamPos.copy(cam.position); lastCamQuat.copy(cam.quaternion); lastDraw = t; forceDraw = false;
   return true;
 }
@@ -2196,6 +2404,7 @@ function aoMotion(t) {
 }
 function loop(t) {
   requestAnimationFrame(loop);
+  if(document.hidden||capturing)return;
   if (t - lastFrame < 14) return;   // ~60 fps cap (also on 120 Hz screens)
   lastFrame = t;
   if (THUMB.queue.length) processThumbs();
@@ -2204,29 +2413,28 @@ function loop(t) {
     editor.tick();
     ANIM.forEach(f => f(t));   // turning cameras keep sweeping while you arrange the booth
     if (editor.spatial) {
-      if (O.enabled) O.update();
-      updateCeiling();
+      if (O.enabled) { O.update(); if (editor.camera === C && !editor.flying) walker.contain(O.target); }
+      updateCeiling(editor.camera);
     }
-    if (needsDraw(t, editor.camera)) R.render(S,editor.camera);
+    if (needsDraw(t, editor.camera)) { R.render(S,editor.camera); if (dims.measure.a) dims.draw(editor.camera, true); }
     return;
   }
-  if (walk) {
-    const f = (keys.KeyW || keys.ArrowUp || pad.f ? 1 : 0) - (keys.KeyS || keys.ArrowDown || pad.b ? 1 : 0);
-    const s = (keys.KeyD || keys.ArrowRight || pad.r ? 1 : 0) - (keys.KeyA || keys.ArrowLeft || pad.l ? 1 : 0);
-    const sp = (keys.ShiftLeft || keys.ShiftRight ? 2.6 : 1.35) * dt;
-    C.position.x += (-Math.sin(yaw) * f + Math.cos(yaw) * s) * sp;
-    C.position.z += (-Math.cos(yaw) * f - Math.sin(yaw) * s) * sp;
-    C.position.x = Math.max(-7.5, Math.min(7.5, C.position.x));
-    C.position.z = Math.max(-5.5, Math.min(8.5, C.position.z));
-    C.position.y = 1.6;
-    C.rotation.set(pitch, yaw, 0, 'YXZ');
-  } else {
+  walker.step(dt);
+  crowd?.step(dt, t);
+  if (!walker.on) {
     if (goal) {
       C.position.lerp(goal.p, 0.075);
       O.target.lerp(goal.t, 0.075);
-      if (C.position.distanceTo(goal.p) < 0.008) goal = null;
+      if (C.position.distanceTo(goal.p) < 0.008 || (goal.n = (goal.n || 0) + 1) > 240) goal = null;
+    }
+    const round = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), rise = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0);
+    if (round || rise) {   // arrows: look at the booth from higher, lower, further round
+      const o = new THREE.Spherical().setFromVector3(C.position.clone().sub(O.target));
+      o.theta += round * 0.9 * dt; o.phi = THREE.MathUtils.clamp(o.phi - rise * 0.9 * dt, 0.06, O.maxPolarAngle);
+      C.position.copy(O.target).add(new THREE.Vector3().setFromSpherical(o)); currentView = null;
     }
     O.update();
+    if (!goal) walker.contain(O.target);
   }
   if (t - last > 120) {
     drawScreen(t);
@@ -2237,9 +2445,17 @@ function loop(t) {
   updateCeiling();
   if (!needsDraw(t, C)) return;
   aoMotion(t);
-  composer.render();
-  if (dimRoot.children.length) { R.autoClear = false; R.clearDepth(); R.render(dimScene, C); R.autoClear = true; }
+  if (hq) composer.render(); else R.render(S, C);   // light mode: one pass, smoothed by the canvas itself
+  dims.draw(C);
 }
+// ---- start menu and saved works ----
+initProjects(goTo);
+const startMenu = setupStart({layouts: LAYOUTS, current: () => layout.id});
+$('#newProject').onclick = () => { $('#projects').close(); startMenu.show(); };
+if (state.temporary) sharedReady.then(v => { if (v) $('#keepWork').disabled = false; });
+globalThis.boothBench = (n, still = true) => { ao.enabled = hq && still; const px = new Uint8Array(4), gl = R.getContext(), t = performance.now(); for (let k = 0; k < n; k++) { C.position.x += k % 2 ? .001 : -.001; C.updateMatrixWorld(); hq ? composer.render() : R.render(S, C); } R.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (performance.now() - t) / n; };   // for the tests: ms a frame, GPU included
+globalThis.boothWalk = walker; globalThis.boothView = () => C;   // for the tests: the camera of the normal and walking view
+globalThis.boothStats = () => ({...R.info.memory, programs: R.info.programs.length});   // for the tests: graphics memory in use
 requestAnimationFrame(loop);
 </script>
 </body>

@@ -1,49 +1,12 @@
+import {bentLine} from './bend.js';
+import {dimensions,levels,sizeText,title,platformParts,booth,fmt} from './sizes.js';
+import {material,PRICE,unitOf,qtyOf,sourceOf,amount,cell,baht,sumText,sum,sections} from './boq.js';
+import {project,layoutLabel} from './projects.js';
 import * as THREE from 'three';
 
-const ink='#152f3a', teal='#007775', grey='#526775';
-const mm=v=>Math.round(v*1000);
-const number=v=>mm(v).toLocaleString('en-US');
-const names={
-  cart:'ท็อปโอ๊กอ่อนหนา 30 • ตัวตู้ขาวด้าน • ล้อซ่อนและไฟอุ่นใต้ท็อป',
-  oldCtr:'BL-02 • ท็อปขาว ระแนงโอ๊ก ป้ายหน้าและไฟใต้ขอบ',
-  bl01:'BL-01 • ผิวโอ๊ก บานขาว 4 บาน',
-  platform:'พื้นยกหนา 40',
-  laminate:'ลามิเนตลายไม้โอ๊กอ่อน',
-  portal:'อะลูมิเนียมสีกราไฟต์ • เสา 80 × 80 • คานบนและ LED อุ่น',
-  arch:'ซุ้มขาวด้าน ขอบเขียวอมฟ้า • มุมโค้ง R450 • ไฟใต้คาน',
-  header:'ตัวอักษรดำลอย 25 • แสงอุ่นด้านหลัง จุดสีเขียวอมฟ้า',
-  logoF:'โลโก้ไดคัทพ่นขาว • ไฟออกหลัง',
-  panel:'แผงสีกราไฟต์',
-  panelLight:'ไฟซ่อน LED 24 V • 3000 K',
-  cove:'ไฟอุ่นส่องผนังและไฟขอบพื้น • แยกแนวเดินสาย',
-  videoFrame:'กรอบไฟ LED สีเขียวอมฟ้า',
-  tv:'ฐานล้อเบรก 75 • เสาโลหะ',
-  brochure:'โครงสีกราไฟต์ • ช่องอะคริลิกใส A4',
-  tablet:'แท็บเล็ตพร้อมขาตั้ง',
-  nvr:'เครื่องบันทึก',
-  skumacbook:'MacBook จำลอง 13 นิ้ว',
-  gSpot:'สติกเกอร์พื้นกันลื่น Ø700',
-  gCam:'กล้องจำลองแขวน',
-  pole:'เสาขาว ฐานตู้ล้อเลื่อน'
-};
-function detail(i,layout){
-  if(['back','side'].includes(i.type)) return 'ผนังหนา 80 • ผิว'+(globalThis.boothWallFinish||(layout.id==='F'?'กราไฟต์ด้าน':'ขาวด้าน'));
-  if(i.detail) return i.detail;
-  if(names[i.type]) return names[i.type];
-  if(/กล้อง|PIXELS (D|PTZ|BULLET|NVR)/.test(i.name) && !/ชั้น|แท่น/.test(i.name)) return 'อุปกรณ์สาธิต';
-  if(/จอ|ทีวี/.test(i.name)) return 'จอแสดงภาพระบบกล้อง';
-  if(/ระแนง/.test(i.name)) return 'ผิวไม้โอ๊กอ่อน';
-  if(/แท่นไฟ/.test(i.name)) return 'อะคริลิกใส • ไฟอุ่นใต้ฐาน';
-  if(/^stand[0-9]$/.test(i.type)) return 'ผิวขาวด้าน + ท็อปไม้โอ๊ก 8 มม. • ร่องเงาฐาน 10 มม. • ป้ายกราไฟต์';
-  if(/แท่น|ชั้นกล้อง/.test(i.name)) return 'ผิวขาวด้าน';
-  if(/ป้าย|โลโก้|SMART HOME|LIVE DEMO/.test(i.name)) return 'ป้ายและกราฟิกแสดงสินค้า';
-  if(/stool/.test(i.type)) return 'เก้าอี้พนักงาน • เบาะกลม Ø390';
-  if(/palm/.test(i.type)) return 'ปาล์มประดับ • กระถางสีเทา Ø300';
-  if(/leaflet/.test(i.type)) return 'โบรชัวร์สินค้า A4';
-  if(i.type==='plant') return 'ไม้ประดับพร้อมกระถาง';
-  if(i.type==='bin') return 'ถังขยะ 15 ลิตร';
-  return i.group;
-}
+const ink='#152f3a', teal='#007775', grey='#526775', amber='#9a5a00';
+const number=fmt;
+const detail=i=>material(i);
 
 // A3 landscape. Raster pages retain Thai shaping on devices without Thai fonts.
 function pdf(pages){
@@ -96,7 +59,7 @@ function renderViews({scene,renderer,hide},span,cx=0,cz=0){
     for(const [x,y,z] of [[0,1.2,far],[far,1.2,0],[4*far/9,4.5*far/9,6*far/9]]){
       camera.position.set(cx+x,y,cz+z);
       camera.lookAt(cx,1.2,cz);
-      camera.zoom=x===4?.76:1;
+      camera.zoom=x&&z?.76:1;
       camera.updateProjectionMatrix();
       renderer.setClearColor(0xffffff,1);
       renderer.clear(true,true,true);
@@ -124,26 +87,15 @@ function renderViews({scene,renderer,hide},span,cx=0,cz=0){
 }
 
 function sheets(context){
-  const {layout,items}=context;
-  // Nominal panel sizes exclude base trims, light sprites and graphic padding.
-  const nominal={
-    back:[2.8,.08,2.36],side:[.08,1.1,2.36],portal:[2.8,2.8,2.36],
-    arch:[2.76,.24,2.36],oldCtr:[1.4,.55,.85],bl01:[2.1,.45,.8],
-    platform:[2.8,2.8,.04],cart:[2.04,1.04,.92],panel:[1.24,.022,1.04],
-    logoF:[2.1,.02,2.1*327/1915],slatF:[.04,1.1,2.36],
-    videoFrame:[2.56,.008,.8],heroStand:[.2,.2,.2]
-  };
+  const {layout,items}=context, B=booth();
   const rows=items.map((item,index)=>{
-    const pose=[...item.pose];
-    const [w,d,h]=nominal[item.type]||[item.w,item.d,item.h];
-    if(item.type==='logoF') pose[3]+=(item.h-h)/2;
-    if(item.type==='panel') pose[3]+=(item.h-h);
-    return {...item,pose,w,d,h,code:String(index+1).padStart(2,'0')};
+    const [w,d,h]=dimensions(item), [low,top]=levels(item);
+    return {...item,name:title(item),size:sizeText(item),pose:[...item.pose],w,d,h,low,top,code:String(index+1).padStart(2,'0')};
   });
   const byId=new Map(rows.map(i=>[i.id,i]));
-  const main=rows.filter(i=>['เฟอร์นิเจอร์','โครงสร้าง'].includes(i.group)&&!['platform','laminate'].includes(i.type));
+  const main=rows.filter(i=>(['เฟอร์นิเจอร์','โครงสร้าง'].includes(i.group)||i.copy&&!i.parent&&i.low<.06)&&!['platform','laminate','finish'].includes(i.type));
   const pages=[];
-  const date=new Date().toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'});
+  const date=new Date().toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}), rev='ฉบับที่ '+context.rev;
   let g;
   function text(value,x,y,size=18,color=ink,weight=400,width=1600,align='left'){
     g.fillStyle=color;
@@ -154,8 +106,8 @@ function sheets(context){
   }
   function rect(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h);}
   // booth footprint (3 × 3 m unless the style panel made it bigger: it grows to +x / +z)
-  const {W:BW,D:BD}=globalThis.boothSize||{W:3,D:3};
-  const mm=v=>Math.round(v*1000).toLocaleString('en-US');
+  const {W:BW,D:BD}=B;
+  const mm=number;
   function page(title){
     const canvas=document.createElement('canvas');
     canvas.width=3360; canvas.height=2376;
@@ -164,7 +116,7 @@ function sheets(context){
     rect(0,0,1680,1188,'white');
     rect(50,42,8,69,teal);
     text('PIXELS   /   '+title,80,64,33,ink,600,1150);
-    text('บูธ '+BW+' × '+BD+' ม.   •   ผังที่จัดไว้ ณ '+date+'   •   หน่วยมิลลิเมตร',80,103,18,grey);
+    text(context.title+'   •   พื้นที่เช่า '+BW+' × '+BD+' ม.   •   '+rev+'   •   '+date+'   •   หน่วยมิลลิเมตร',80,103,18,grey,400,1120);
     text('แบบประสานงานและขอราคา',1630,63,21,teal,600,420,'right');
     text('ผังบูธและรายการวัสดุ',1630,98,18,grey,400,420,'right');
     rect(50,132,1580,2,ink);
@@ -179,13 +131,49 @@ function sheets(context){
     rect(length/2-53,-14,106,28,'white');
     text(label,length/2,0,18,ink,600,99,'center');g.restore();
   }
-  const height=Math.max(0,...rows.map(i=>i.pose[3]+i.h));
+  const height=Math.max(B.h,...rows.map(i=>i.top));
   const vx=(BW-3)/2, vz=(BD-3)/2;   // middle of the booth: views are centred on it
   const span=Math.max(3.35,BW+.35,BD+.35,2*(height-1.2)+.25,...rows.map(i=>2*Math.max(Math.abs(i.pose[0]-vx),Math.abs(i.pose[1]-vz))+.3));
   const [front,side,angle]=renderViews(context,span,vx,vz);
-  const sections=Math.max(1,Math.ceil(main.length/15));
-  for(let n=0;n<sections;n++){
-    page('ผังพื้นและตำแหน่งติดตั้ง'+(sections>1?'  '+(n+1)+'/'+sections:''));
+  const wrap=(value,width,size,weight=400)=>{   // Thai has no spaces between words: break where the browser would
+    g.font=weight+' '+size+'px "IBM Plex Sans Thai",Tahoma,sans-serif';
+    const words=globalThis.Intl?.Segmenter?[...new Intl.Segmenter('th',{granularity:'word'}).segment(value)].map(x=>x.segment):[...value], out=[''];
+    for(const w of words){ if(out.at(-1)&&g.measureText(out.at(-1)+w).width>width) out.push(w.trimStart()); else out[out.length-1]+=w; }
+    return out;
+  };
+  const list=(values,x,y,width,size,limit,color=ink)=>{
+    for(const v of values){ const lines=wrap(v,width-20,size); if(y+lines.length*(size+9)>limit) return y; rect(x,y-4,7,7,teal); for(const l of lines){text(l,x+20,y,size,color,400,width-20);y+=size+9;} y+=6; }
+    return y;
+  };
+  // ---- first page: what this document is, the sizes, and what is still open ----
+  page('สรุปแบบ');
+  g.drawImage(angle,40,150,800,800);
+  text('ภาพสามมิติจากแบบปัจจุบัน',440,965,18,grey,500,700,'center');
+  text(context.name,880,185,30,ink,600,750);
+  text(layoutLabel(layout.id)+(layout.id==='X'?'':' · '+layout.name)+'   •   '+rev,880,226,19,teal,600,750);
+  const facts=[['พื้นที่เช่า',fmt(B.W)+' × '+fmt(B.D)+' มม.   ('+(+B.area.toFixed(2))+' ตร.ม.)'],['พื้นยก',fmt(B.w)+' × '+fmt(B.d)+' × '+fmt(B.h)+' มม.   ('+B.floorArea.toFixed(2)+' ตร.ม.)']];
+  const slabs=platformParts(), hasFloor=rows.some(i=>i.type==='platform');
+  if(!hasFloor) facts[1]=['พื้นยก','ไม่ได้แสดงในแบบนี้'];
+  else if(slabs.length>1) for(const q of slabs) facts.push(['   '+q.name,fmt(q.w)+' × '+fmt(q.d)+' × '+fmt(q.h)+'   =   '+q.area.toFixed(2)+' ตร.ม.']);
+  const W=globalThis.boothWalls, C=globalThis.boothCurve;
+  // the walls really on the plan: one may have been deleted, hidden or copied
+  const walls=rows.filter(i=>['back','side','curve'].includes(i.type)), wTop=Math.max(0,...walls.map(i=>levels(i)[1]));
+  const lengths=type=>{ const m=new Map(); for(const i of walls) if(i.type===type){ const k=fmt(Math.max(...dimensions(i).slice(0,2))); m.set(k,(m.get(k)||0)+1); } return [...m].map(([k,n])=>k+(n>1?' × '+n+' แผ่น':'')).join(', '); };
+  const wBack=lengths('back'), wSide=lengths('side'), designed=walls.some(i=>i.type==='curve')||(walls.length===2&&wBack&&wSide);
+  if(W&&walls.length) facts.push(['ผนัง',(designed?'หลัง '+fmt(W.back)+(W.shape==='I'?'':' • ข้าง '+fmt(W.side)+(W.shape==='U'?' (สองข้าง)':'')):[wBack&&'หลัง '+wBack,wSide&&'ข้าง '+wSide].filter(Boolean).join(' • '))+' • หนา '+fmt(W.t)+(C&&designed?' • รัศมีมุม '+fmt(C.r):'')]);
+  const wallNote=designed?globalThis.boothWallNote:walls.length?'ผนัง'+[wBack&&'หลังยาว '+wBack,wSide&&'ข้างยาว '+wSide].filter(Boolean).join(' ')+' ขอบบนสูง '+fmt(wTop)+' มม. จากพื้นห้าง':'แปลนนี้ไม่มีผนัง • ความสูงรวมไม่เกิน 2,400 มม. จากพื้นห้าง';
+  facts.push(['จุดสูงสุดจากพื้นห้าง',fmt(height)+' มม.   (ค่าที่ตั้งไว้ของงานนี้ '+context.limit.toLocaleString('en-US')+')'],['จำนวนชิ้น',items.length+' ชิ้น   •   BOQ '+context.rows.length+' รายการ']);
+  let fy=275; facts.forEach(([a,b],n)=>{ if(n%2===0)rect(878,fy-18,752,36,'#f0f5f5'); text(a,890,fy,17,grey,500,190); text(b,1090,fy,17,ink,500,530); fy+=36; });
+  fy+=26; const iss=context.issues;
+  text(iss.length?'จุดที่ต้องดูก่อนผลิต  '+iss.length+' จุด':'ผ่านทุกข้อที่ตรวจในแบบจำลองได้',880,fy,21,iss.length?amber:teal,600); fy+=34;
+  const issueText=iss.map(i=>(i.level==='error'?'ต้องแก้: ':'ควรดู: ')+i.text), before=fy; fy=list(issueText,882,fy,740,16,760);
+  if(iss.length&&fy-before<1) text('ดูรายการในหน้าเว็บ',902,fy,16);
+  fy=Math.max(fy+16,before+40); text('ต้องยืนยันที่หน้างาน',880,fy,21,ink,600); fy=list(context.site,882,fy+34,740,16,1010);
+  for(const w of context.ways) if(fy<1060){ text(w.name+(w.width<=60?' ไม่มีทางผ่าน':' แคบสุดประมาณ '+(Math.round(w.width/10)*10).toLocaleString('en-US')+' มม.'),882,fy+8,16,grey); fy+=27; }
+  text('แบบนี้ใช้ประสานงานและขอราคา ไม่ใช่แบบผลิต ช่างต้องวัดหน้างานและยืนยันขนาดก่อนผลิตทุกครั้ง',50,1080,19,amber,600);
+  const parts=Math.max(1,Math.ceil(main.length/15));
+  for(let n=0;n<parts;n++){
+    page('ผังพื้นและตำแหน่งติดตั้ง'+(parts>1?'  '+(n+1)+'/'+parts:''));
     // 732 px for the longer side: 3 m → 244 px per metre, as before
     const k=732/Math.max(BW,BD), pw=BW*k, pd=BD*k, cx=131+1.5*k, cy=272+1.5*k;
     const group=main.slice(n*15,n*15+15);
@@ -200,18 +188,27 @@ function sheets(context){
       const [x,z,a]=i.pose;
       g.save();g.translate(cx+x*k,cy+z*k);g.rotate(-a);
       g.fillStyle=fill;g.strokeStyle=color;g.lineWidth=2;
+      if(i.path){g.beginPath();bentLine(i).forEach((q,n)=>g[n?'lineTo':'moveTo'](q[0]*k,q[1]*k));g.lineWidth=Math.max(4,i.d*k);g.stroke();g.restore();return;}   // a sign that follows a bent surface
       g.fillRect(-i.w*k/2,-i.d*k/2,i.w*k,i.d*k);
       g.strokeRect(-i.w*k/2,-i.d*k/2,i.w*k,i.d*k);
       rect(-Math.min(12,i.w*k/3),i.d*k/2-3,Math.min(24,i.w*k*.66),4,color);
       g.restore();
     };
-    rows.filter(i=>i.type==='platform').forEach(i=>draw(i,teal,'#ffffff50'));
-    if(BW>3||BD>3){   // extended platform: one outline round the whole raised floor
-      g.strokeStyle=teal;g.lineWidth=2;g.setLineDash([10,6]);
-      g.strokeRect(cx-1.4*k,cy-1.4*k,(BW-.2)*k,(BD-.2)*k);g.setLineDash([]);
+    if(hasFloor){   // the raised floor; dashed lines where its extensions join the original piece
+      g.fillStyle='#ffffff50';g.fillRect(cx-1.4*k,cy-1.4*k,B.w*k,B.d*k);
+      g.strokeStyle=teal;g.lineWidth=2;g.strokeRect(cx-1.4*k,cy-1.4*k,B.w*k,B.d*k);
+      g.setLineDash([10,6]);g.beginPath();
+      if(BW>3){g.moveTo(cx+1.4*k,cy-1.4*k);g.lineTo(cx+1.4*k,cy+1.4*k);}
+      if(BD>3){g.moveTo(cx-1.4*k,cy+1.4*k);g.lineTo(cx+(BW-1.6)*k,cy+1.4*k);}
+      g.stroke();g.setLineDash([]);
     }
     const ordered=[...main].sort((a,b)=>b.w*b.d-a.w*a.d);
     for(const i of ordered){
+      if(i.type==='curve'&&C){   // the real bent wall, at its real thickness, where it stands now
+        const [x,z,a]=i.pose, xs=C.path.map(q=>q[0]), zs=C.path.map(q=>q[1]), mx=(Math.min(...xs)+Math.max(...xs))/2, mz=(Math.min(...zs)+Math.max(...zs))/2;
+        g.save();g.translate(cx+x*k,cy+z*k);g.rotate(-a);g.beginPath();C.path.forEach((q,n)=>g[n?'lineTo':'moveTo']((q[0]-mx)*k*(i.sx||1),(q[1]-mz)*k*(i.sz||1)));
+        g.lineJoin='round';g.strokeStyle=ink;g.lineWidth=C.t*k;g.stroke();g.strokeStyle='#abbac1';g.lineWidth=Math.max(1,C.t*k-4);g.stroke();g.restore();continue;
+      }
       const open=['arch','portal'].includes(i.type);
       draw(i,open?'#a57d49':ink,open?'#00000000':i.group==='โครงสร้าง'?'#abbac1':'#ecdac2cc');
     }
@@ -236,11 +233,10 @@ function sheets(context){
     group.forEach((i,j)=>{
       const y=285+j*43;
       if(j%2===0)rect(939,y-21,690,43,'#f0f5f5');
-      [i.code,i.name,[i.w,i.d,i.h].map(number).join(' × ')].forEach((v,c)=>text(v,cols[c],y,17,c?ink:teal,500,[60,290,260][c]));
+      [i.code,i.name,i.size].forEach((v,c)=>text(v,cols[c],y,17,c?ink:teal,500,[60,290,260][c]));
     });
-    const platform=rows.find(i=>i.type==='platform');
-    text(platform?'พื้นยก '+(BW>3||BD>3?mm(BW-.2)+' × '+mm(BD-.2):number(platform.w)+' × '+number(platform.d))+'   •   หนา '+number(platform.h):'แปลนนี้ไม่มีพื้นยกที่แสดงอยู่',940,946,21,teal,600);
-    text(globalThis.boothWallNote||'ผนังและเฟรมสูง 2,360 + พื้นยก 40 = 2,400 มม. จากพื้นห้าง',940,993,18,ink,600,690);
+    text(hasFloor?'พื้นยก '+fmt(B.w)+' × '+fmt(B.d)+'   •   หนา '+fmt(B.h):'แปลนนี้ไม่มีพื้นยกที่แสดงอยู่',940,946,21,teal,600);
+    text(wallNote+(!designed&&(B.W>3||B.D>3)?' • บูธขยายเป็น '+B.W+' × '+B.D+' ม.':''),940,993,18,ink,600,690);
     text('ขีดที่ขอบชิ้นงานแสดงด้านหน้าอ้างอิงของโมเดล',940,1028,18,grey);
     text('กรอบสีน้ำตาลแสดงขอบเขตซุ้มหรือเฟรมด้านบน',940,1063,18,grey);
   }
@@ -256,16 +252,16 @@ function sheets(context){
     dim(x+381-(index?BD-1.5-vz:1.5+vx)*642/span,854,len*642/span,mm(len));
   }
   text('ระดับสูงสุดจากพื้นห้าง  '+number(height)+' มม.',64,930,26,ink,600);
-  text('พื้นที่บูธ  '+mm(BW)+' × '+mm(BD)+' มม.  ('+(BW*BD)+' ตร.ม.)',878,930,25,ink,600);
+  text('พื้นที่เช่า  '+mm(BW)+' × '+mm(BD)+' มม.  ('+(+B.area.toFixed(2))+' ตร.ม.)',878,930,25,ink,600);
   page('วัสดุและรายละเอียดงาน');
   g.drawImage(angle,32,185,820,820);
   text('ภาพสามมิติจากแปลนปัจจุบัน',430,1040,21,grey,500,600,'center');
   text('วัสดุและผิวงานหลัก',884,188,25,ink,600);
-  const specs=[...new Map(rows.filter(i=>main.includes(i)||['platform','laminate','header','panelLight','cove','logoF'].includes(i.type)).map(i=>[detail(i,layout),i])).values()];
+  const specs=[...new Map(rows.filter(i=>main.includes(i)||['platform','laminate','finish','header','panelLight','cove','logoF'].includes(i.type)).map(i=>[detail(i),i])).values()];
   specs.slice(0,13).forEach((i,j)=>{
     const y=245+j*60;
     text(i.name,885,y,18,teal,600,715);
-    text(detail(i,layout),885,y+26,17,ink,400,718);
+    text(detail(i),885,y+26,17,ink,400,718);
   });
   text('สีและผิวตามแบบจำลอง',885,1060,18,grey);
   const columns=[62,150,507,850];
@@ -280,17 +276,35 @@ function sheets(context){
 
       const host=byId.get(i.parent);
       const label=i.name+(host?'  /  '+host.code:'');
-      [i.code,label,i.type==='laminate'?'2,780 × 2,780':i.type==='cove'?'ตามแนวผนังและพื้น':[i.w,i.d,i.h].map(number).join(' × '),detail(i,layout)].forEach((v,c)=>{
+      [i.code,label,i.size,detail(i)].forEach((v,c)=>{
         text(v,columns[c],y,17,c?ink:teal,c===0?600:400,[76,335,310,754][c]);
       });
     });
     text('รหัสหลัง / คือชิ้นที่รองรับหรือยึดติด เช่น กล้อง / 02 หมายถึงกล้องที่วางบนชิ้นงานรหัส 02',50,1050,17,grey);
     text('ขนาดหลักตามสเปก ส่วนอื่นอิงกรอบโมเดลและฐานวาง ปัดถึงมิลลิเมตร • "สูง" คือความสูงของตัวชิ้นงาน ไม่รวมพื้นยก 40 มม.',50,1081,17,grey);
   }
+  // ---- BOQ ----
+  const boq=context.options.boq?context.rows:[], prices=context.options.prices;
+  for(let start=0;start<boq.length;start+=18){
+    page('BOQ · ปริมาณ'+(prices?'และราคา (บาท)':'')+(boq.length>18?'  '+(start/18+1)+'/'+Math.ceil(boq.length/18):''));
+    const heads=['ที่','รายการ','ขนาด กว้าง × ลึก × สูง (มม.)','ใช้ซ้ำ/ทำใหม่','จำนวน','หน่วย',...(prices?[...PRICE.map(q=>q[1]),'รวม']:['วัสดุและรายละเอียด'])];
+    const xs=prices?[56,96,440,690,800,872,945,1072,1195,1318,1440,1625]:[56,96,520,790,910,985,1065,1625];
+    const line=(row,y,head)=>row.forEach((v,j)=>text(v,xs[j],y,16,head?'white':j&&!/^รอ/.test(v)?ink:j?amber:teal,head||j===1?500:400,xs[j+1]-xs[j]-10));
+    rect(50,162,1580,42,ink); line(heads,183,true);
+    boq.slice(start,start+18).forEach((r,n)=>{ const y=230+n*43; if(n%2===0)rect(50,y-22,1580,43,'#edf4f4');
+      line([String(start+n+1),r.name,r.size,sourceOf(r),qtyOf(r).toLocaleString('en-US'),unitOf(r),...(prices?[...PRICE.map(([key])=>cell(r,key)),amount(r).total==null?'รอราคา':baht(amount(r).total)]:[r.material])],y);
+      if(prices&&r.cost.stale) text('ราคาจากขนาดเดิม รอยืนยัน',96,y+17,12,amber,400,330); });
+    if(start+18>=boq.length){
+      const S=sum(boq), lumps=PRICE.filter(([key])=>project.lump?.[key]!=null).map(([key,label])=>label.replace('/หน่วย','')+' เหมา '+baht(project.lump[key]));
+      if(prices) text(sumText(boq)+(lumps.length?'   •   '+lumps.join(' • '):''),56,1040,21,S.missing?amber:teal,600,1560);
+      else text('ฉบับนี้ไม่แสดงราคา   •   '+boq.length+' รายการ',56,1040,20,teal,600);
+    }
+    text('ราคาเป็นตัวเลขที่ผู้ใช้กรอกเอง ช่องที่ยังไม่มีราคาแสดงเป็น “รอราคา”   •   ตรวจหน้างานก่อนผลิต',56,1080,17,grey);
+  }
   return pages;
 }
 
-export function setupExport(getContext){
+export function setupExport(){
   const dialog=document.querySelector('#printDialog');
   const preview=dialog.querySelector('section');
   const status=dialog.querySelector('output');
@@ -302,9 +316,7 @@ export function setupExport(getContext){
     save.removeAttribute('href');
   };
   dialog.querySelector('button').onclick=()=>dialog.close();
-  async function open(){
-    const context=getContext();
-
+  async function open(context){
     dialog.showModal();
     status.textContent='กำลังจัดหน้าเอกสาร…';
     save.hidden=true;
@@ -317,7 +329,7 @@ export function setupExport(getContext){
       requestAnimationFrame(()=>{preview.scrollTop=0;});
       url=URL.createObjectURL(pdf(pages));
       save.href=url;
-      save.download='PIXELS-Booth-'+new Date().toISOString().replace(/[^0-9]/g,'').slice(0,14)+'.pdf';
+      save.download='PIXELS-Booth-'+layoutLabel(context.layout.id).replace(/ /g,'-')+'-'+context.name.replace(/[^\wก-๙]+/g,'-').slice(0,40)+'-ฉบับ'+context.rev+'.pdf';
       save.hidden=false;
       status.textContent='A3 แนวนอน · '+pages.length+' หน้า · '+context.items.length+' ชิ้นที่แสดง';
     } catch(error){
@@ -325,8 +337,5 @@ export function setupExport(getContext){
       status.textContent='สร้างแบบไม่สำเร็จ กรุณาปิดแล้วลองอีกครั้ง';
     }
   }
-  document.querySelectorAll('.exportPlan').forEach(button=>{
-    button.disabled=false;
-    button.onclick=open;
-  });
+  return {open};
 }

@@ -5,6 +5,7 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {buildMore} from './decor.js';
 import {buildEssentials} from './essentials.js';
+import {buildSignature} from './signature.js';
 
 // Merge the meshes of one piece that share a material into a single mesh: far fewer draw calls per piece
 // (each draw costs ~0.05 ms on Apple GPUs in Chrome, and the scene is drawn up to three times a frame).
@@ -52,7 +53,7 @@ function noiseTexture(size, seed, lo, hi, blur = 0) {
   return t;
 }
 
-export function buildFurniture({oakTex, screenMat, PH = 0.04}) {
+export function buildFurniture({oakTex, screenMat, PH = 0.04, mascot, products}) {
   const root = new THREE.Group(); root.name = 'Furniture catalogue'; root.visible = false;
   const pm = o => new THREE.MeshPhysicalMaterial(o);
   const weave = noiseTexture(256, 913, 70, 190, 0.6); weave.repeat.set(6, 6);
@@ -111,7 +112,9 @@ export function buildFurniture({oakTex, screenMat, PH = 0.04}) {
     const g = new THREE.Group(); g.name = 'Furniture ' + id; g.position.y = opt.y ?? PH; root.add(g);
     build(g);
     mergeByMaterial(g);
-    items.push({id: 'cat_' + id, name, group, object: g, top: !!opt.top, detail: opt.detail || '', stretch: opt.stretch || '', tags: opt.tags || []});
+    // pieces made of repeated slats are rebuilt at a new size (same slat, more of them) instead of being stretched
+    const remake = opt.sized && ((w, h) => { const n = new THREE.Group(); build(n, w, h); mergeByMaterial(n); return n; });
+    items.push({id: 'cat_' + id, remake, name, group, object: g, top: !!opt.top, detail: opt.detail || '', stretch: opt.stretch || '', tags: opt.tags || []});
   };
   const seat = 'เก้าอี้และโซฟา', table = 'โต๊ะ', show = 'ชั้นวางและโชว์', deco = 'ป้ายและตกแต่ง';
 
@@ -250,11 +253,12 @@ export function buildFurniture({oakTex, screenMat, PH = 0.04}) {
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 8), M.led); bulb.position.y = 1.44; g.add(bulb);
     glow(0.9, 0.9, 0.002, g);   // no real light: every extra light slows the whole scene down
   }, {detail: 'โคมผ้าสีครีม • เสาสเตนเลส • สูง 1,620'});
-  item('partition', 'ฉากกั้นระแนงไม้', 'ไม้ระแนง', g => {
-    for (let i = 0; i < 13; i++) box(0.04, 2.0, 0.03, M.oak, -0.42 + i * 0.07, 1.02, 0, g, 0.003);
-    box(0.9, 0.02, 0.03, M.graphite, 0, 1.9, -0.025, g); box(0.9, 0.02, 0.03, M.graphite, 0, 0.2, -0.025, g);
-    [-0.4, 0.4].forEach(x => { box(0.05, 0.02, 0.36, M.graphite, x, 0.01, 0, g, 0.005).userData.base = true; });
-  }, {detail: 'ระแนงไม้โอ๊ก 13 ซี่ 40 × 30 • ขาเหล็กกราไฟต์ • 900 × 2,020'});
+  item('partition', 'ฉากกั้นระแนงไม้', 'ไม้ระแนง', (g, w = 0.9, h = 2.02) => {
+    const n = Math.max(2, Math.round((w - 0.06) / 0.07) + 1);
+    for (let i = 0; i < n; i++) box(0.04, h - 0.02, 0.03, M.oak, -(w - 0.06) / 2 + i * (w - 0.06) / (n - 1), h / 2 + 0.01, 0, g, 0.003);
+    box(w, 0.02, 0.03, M.graphite, 0, h - 0.12, -0.025, g); box(w, 0.02, 0.03, M.graphite, 0, 0.2, -0.025, g);
+    [-w / 2 + 0.05, w / 2 - 0.05].forEach(x => { box(0.05, 0.02, 0.36, M.graphite, x, 0.01, 0, g, 0.005).userData.base = true; });
+  }, {sized: true, detail: 'ระแนงไม้โอ๊ก 13 ซี่ 40 × 30 • ขาเหล็กกราไฟต์ • 900 × 2,020'});
   item('wallShelf', 'ชั้นลอยติดผนัง', 'ของติดผนัง', g => {
     box(0.9, 0.03, 0.25, M.oak, 0, 0.015, 0, g, 0.004);
     const led = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.008), M.led); led.rotation.x = Math.PI / 2; led.position.set(0, -0.001, 0.1); g.add(led);
@@ -281,5 +285,9 @@ export function buildFurniture({oakTex, screenMat, PH = 0.04}) {
 
   buildMore({item, M, mesh, box, cyl, drum, rod, glow, canvasMat, screenMat, PH, oakTex});
   buildEssentials({item, M, mesh, box, cyl, drum, rod, screenMat, PH, oakTex});
+  buildSignature({item, M, mesh, box, cyl, drum, rod, screenMat, PH, products});
+  // PIXELS mascot (blender/products/build_mascot.py): a big one for the floor, a small one for the counter; both keep their proportions
+  if (mascot) for (const [id, name, group, tall, more] of [['mascot', 'มาสคอต PIXELS', deco, 1.2, {}], ['mascotSmall', 'มาสคอต PIXELS ตั้งโต๊ะ', 'ของบนโต๊ะ', 0.3, {}]])
+    item(id, name, group, g => { const m = mascot.clone(true); m.scale.multiplyScalar(tall / 1.2); g.add(m); }, {...more, tags: ['ของจำเป็นในบูธ'], detail: 'หุ่นมาสคอตหัวเลนส์กล้อง เสื้อเขียว CI ตราตัว P รองเท้าขาว • สูง ' + (tall * 1000).toLocaleString('en-US')});
   return {root, items, materials: M};
 }
